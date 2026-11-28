@@ -279,6 +279,7 @@ describe("SessionResultsTable", () => {
                   time: 50.5,
                   gapToBest: 0,
                   position: 1,
+                  isFastestSector: true,
                 })),
               }
             : item,
@@ -301,6 +302,11 @@ describe("SessionResultsTable", () => {
     expect(within(leaderRow).getByText("51.100")).toHaveClass(
       styles.sectorBest,
     );
+    expect(
+      within(screen.getByRole("row", { name: /Partial Run/ })).getByText(
+        "−0.600",
+      ),
+    ).toHaveClass(styles.sectorFastest);
   });
 
   it("formats a zero sector gap as a negative zero", () => {

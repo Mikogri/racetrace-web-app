@@ -12836,6 +12836,7 @@ export interface components {
             gapToLeader: null | number;
             /** Format: int32 */
             index: number;
+            isFastestSector?: boolean;
             name: string;
             /** Format: int32 */
             position: null | number;

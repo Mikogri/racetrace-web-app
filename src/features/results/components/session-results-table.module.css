@@ -85,6 +85,14 @@
   background: var(--color-sector-gain-background);
 }
 
+.sectorFastest {
+  background: color-mix(
+    in srgb,
+    var(--color-rating-performance-top) 35%,
+    transparent
+  );
+}
+
 .sectorSlower {
   background: var(--color-sector-loss-background);
 }

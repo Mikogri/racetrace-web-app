@@ -116,6 +116,7 @@ const resultTimeSchema = z
     time: nullableNumberSchema,
     gapToBest: nullableNumberSchema.optional(),
     gapToLeader: nullableNumberSchema.optional(),
+    isFastestSector: z.boolean().optional(),
     position: z
       .number()
       .int()
@@ -128,6 +129,9 @@ const resultTimeSchema = z
     time: value.time,
     gapToBest: value.gapToBest ?? value.gapToLeader ?? null,
     position: value.position,
+    ...(value.isFastestSector === undefined
+      ? {}
+      : { isFastestSector: value.isFastestSector }),
   }));
 
 export const sessionResultSchema = z

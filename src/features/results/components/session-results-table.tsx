@@ -45,20 +45,23 @@ function SectorValue({
   time,
   gap,
   showTime,
+  fastest,
   bestTimeFractionDigits,
   loading,
 }: {
   time: number | null;
   gap: number | null;
   showTime: boolean;
+  fastest: boolean;
   bestTimeFractionDigits: number;
   loading: boolean;
 }) {
   const value = showTime
     ? bestSectorTime(time, bestTimeFractionDigits)
     : sectorGap(gap);
-  const tone =
-    gap === null
+  const tone = fastest
+    ? styles.sectorFastest
+    : gap === null
       ? styles.sectorMissing
       : gap <= 0
         ? styles.sectorBest
@@ -505,6 +508,11 @@ export function SessionResultsTable({
                         time={timing?.time ?? null}
                         gap={comparisonGap}
                         showTime={isSessionWinner}
+                        fastest={
+                          !liveGrouping &&
+                          !row.isPerfectRun &&
+                          timing?.isFastestSector === true
+                        }
                         bestTimeFractionDigits={3}
                         loading={loading}
                       />
