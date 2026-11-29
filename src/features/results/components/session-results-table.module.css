@@ -85,12 +85,21 @@
   background: var(--color-sector-gain-background);
 }
 
-.sectorFastest {
-  background: color-mix(
-    in srgb,
-    var(--color-rating-performance-top) 35%,
-    transparent
-  );
+/* Outright fastest sector: muted violet that glows softly from inside (inner glow, faint light edge,
+   a little outer light) with Shiny Text (a band sweeping the digits). */
+.resultsTable .sectorFastest {
+  position: relative;
+  color: #fff;
+  background: rgb(186 128 224 / 37%);
+  box-shadow:
+    inset 0 0 0 1px rgb(214 170 255 / 30%),
+    inset 0 0 8px rgb(205 140 255 / 30%),
+    0 0 10px -2px rgb(186 110 240 / 45%);
+}
+
+.sectorFastestText {
+  position: relative;
+  z-index: 2;
 }
 
 .sectorSlower {

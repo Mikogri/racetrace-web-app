@@ -1,0 +1,40 @@
+.text {
+  position: relative;
+  display: inline-block;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.glow {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: blur(0.14em);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Solid mode: the text keeps its normal rendering; the moving band is a copy of the text drawn on top. */
+.solid {
+  position: relative;
+  display: inline-block;
+}
+
+.solid::after {
+  position: absolute;
+  inset: 0;
+  content: attr(data-text);
+  background-image: var(--shiny-overlay, none);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  pointer-events: none;
+}

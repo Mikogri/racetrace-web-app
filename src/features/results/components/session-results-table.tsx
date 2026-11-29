@@ -12,6 +12,7 @@ import type { RiderSummary } from "../../../types/domain";
 import { formatGap, formatRaceTime } from "../../../utils/formatters";
 import { formatSessionLabel } from "../../../utils/domain-metadata";
 import type { SessionResults } from "../../live/api/get-live";
+import { ShinyText } from "../../../components/effects/shiny-text";
 import styles from "./session-results-table.module.css";
 
 export type ResultSort = "finalTime" | `time:${number}`;
@@ -66,6 +67,24 @@ function SectorValue({
       : gap <= 0
         ? styles.sectorBest
         : styles.sectorSlower;
+
+  if (fastest && !loading) {
+    return (
+      <span className={`${styles.sectorValue} ${tone}`}>
+        <ShinyText
+          solid
+          className={styles.sectorFastestText}
+          color="#ffffff"
+          shineColor="#d3c3f1"
+          speed={2.4}
+          delay={1.2}
+          shineWidth={36}
+        >
+          {value}
+        </ShinyText>
+      </span>
+    );
+  }
 
   return (
     <span className={`${styles.sectorValue} ${tone}`}>

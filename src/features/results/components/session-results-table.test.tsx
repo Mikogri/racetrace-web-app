@@ -303,9 +303,9 @@ describe("SessionResultsTable", () => {
       styles.sectorBest,
     );
     expect(
-      within(screen.getByRole("row", { name: /Partial Run/ })).getByText(
-        "−0.600",
-      ),
+      within(screen.getByRole("row", { name: /Partial Run/ }))
+        .getByText("−0.600")
+        .closest(`.${styles.sectorValue}`),
     ).toHaveClass(styles.sectorFastest);
   });
 
