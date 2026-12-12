@@ -1,5 +1,6 @@
 .pageHeaderStack {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-15);
   justify-items: start;
   width: 100%;
@@ -9,8 +10,9 @@
   font-family: var(--font-family-mono);
   font-size: 28px;
   font-weight: var(--font-weight-medium);
-  line-height: 31px;
+  line-height: 1.25;
   letter-spacing: 0;
+  overflow-wrap: anywhere;
 }
 
 .filterRow {
