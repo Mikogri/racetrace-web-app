@@ -26,7 +26,7 @@ const ratings = [
 const tiers = {
   champion: { min: Infinity, tint: "#f1ead8" },
   legend: { min: 95, tint: "#9a76e8" },
-  ruby: { min: 90, tint: "#a8626b" },
+  ruby: { min: 90, tint: "#3d3436" },
   sapphire: { min: -Infinity, tint: "#7f9fd0" },
 } as const;
 
@@ -57,6 +57,7 @@ export function RiderCard({
   photo,
   seed,
   title,
+  country,
   children,
 }: {
   card: NonNullable<RiderOverview["statistics"]["riderCard"]>;
@@ -68,6 +69,8 @@ export function RiderCard({
   seed?: string | undefined;
   /** Most prestigious current championship title (`useRiderTitles`); "world" gets the rainbow card. */
   title?: RiderTitleKind | undefined;
+  /** Rider's country under the skill stars: three-letter code and the flagcdn code for the flag. */
+  country?: { code: string; flag?: string | undefined } | undefined;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -138,6 +141,22 @@ export function RiderCard({
                   </span>
                 ))}
               </span>
+              {country ? (
+                <span className={styles.country}>
+                  {country.flag ? (
+                    <img
+                      className={styles.countryFlag}
+                      src={`https://flagcdn.com/w40/${country.flag}.png`}
+                      srcSet={`https://flagcdn.com/w80/${country.flag}.png 2x`}
+                      alt=""
+                      onError={(event) => {
+                        event.currentTarget.hidden = true;
+                      }}
+                    />
+                  ) : null}
+                  {country.code}
+                </span>
+              ) : null}
             </div>
             {photo ? (
               <img className={styles.portrait} src={photo} alt="" />

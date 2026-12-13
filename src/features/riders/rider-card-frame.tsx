@@ -479,11 +479,26 @@ export function RiderCardFrame({
               repeatCount="indefinite"
             />
           ) : null}
-          <stop offset="0" style={{ stopColor: "var(--accent-light)" }} />
-          <stop offset="0.25" style={{ stopColor: "var(--accent)" }} />
-          <stop offset="0.5" style={{ stopColor: "var(--accent-deep)" }} />
-          <stop offset="0.75" style={{ stopColor: "var(--accent)" }} />
-          <stop offset="1" style={{ stopColor: "var(--accent-light)" }} />
+          <stop
+            offset="0"
+            style={{ stopColor: "var(--frame-light, var(--accent-light))" }}
+          />
+          <stop
+            offset="0.25"
+            style={{ stopColor: "var(--frame, var(--accent))" }}
+          />
+          <stop
+            offset="0.5"
+            style={{ stopColor: "var(--frame-deep, var(--accent-deep))" }}
+          />
+          <stop
+            offset="0.75"
+            style={{ stopColor: "var(--frame, var(--accent))" }}
+          />
+          <stop
+            offset="1"
+            style={{ stopColor: "var(--frame-light, var(--accent-light))" }}
+          />
         </linearGradient>
         <clipPath id={clipId} clipPathUnits="objectBoundingBox">
           <path d={SHAPE} transform={`scale(${1 / W} ${1 / H})`} />

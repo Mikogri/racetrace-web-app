@@ -14,6 +14,7 @@ it.each([
         name="Test Rider"
         team="Test Team"
         category="Elite Men"
+        country={{ code: "GBR", flag: "gb" }}
         card={{
           aggression: 0,
           physicality: 100,
@@ -43,6 +44,7 @@ it.each([
       display,
     );
     expect(within(dialog).getByText("Skills")).toBeTruthy();
+    expect(within(dialog).getByText("GBR")).toBeTruthy();
     expect(within(dialog).getByLabelText("4 out of 5 stars")).toBeTruthy();
     fireEvent.keyDown(dialog, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();

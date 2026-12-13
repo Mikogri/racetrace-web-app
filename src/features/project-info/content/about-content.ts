@@ -45,6 +45,18 @@ export const aboutSections = [
   },
   {
     index: "05",
+    title: "Rider Cards",
+    paragraphs: [
+      "Rider Cards are profiles of individual riders. Open one from the rider’s photo on their profile page. Card ratings are an editorial assessment of a rider’s style and abilities, set by hand. They are not calculated from timing data like Pace, Consistency, or Rating, and they do not change when results filters change.",
+      "Overall (OVR, 0–100) is the rider’s general level and sets the card tier. Skills (1–5 stars) shows how rich and versatile the rider’s skill set is.",
+      "Speed is raw pace on the bike: how fast a rider can go flat out. Technique covers line choice and handling on steep, rough, and technical terrain. Composure is calmness under pressure: staying clean in a final, after a mistake, or as the last rider down. Racecraft is race intelligence: reading the track, choosing when to push, and managing a weekend from practice to the final.",
+      "Aggression is how hard the rider attacks the track and how much risk they take. Physicality is strength and endurance: holding a fast pace to the bottom and absorbing big hits. All six ratings use a 0–100 scale.",
+      "The tier depends on Overall. Blue sapphire cards are below 90, red ruby cards cover 90 to 94, and violet legend cards start at 95. Higher tiers get richer frames, and the background becomes more spectacular as Overall rises. Each rider’s background pattern is unique and stays the same on every visit.",
+      "The current world champion gets a special white-gold marble card with the UCI rainbow, whatever their Overall. The current champion is the winner of the final at the most recent World Championships in the rider’s category.",
+    ],
+  },
+  {
+    index: "06",
     title: "Development",
     paragraphs: [
       "Race Trace MTB is built and maintained by one developer responsible for the entire product—from collecting and structuring race data to designing the interface and developing the performance models.",

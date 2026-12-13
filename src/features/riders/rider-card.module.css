@@ -31,12 +31,37 @@
   font-family: var(--font-family-data);
 }
 
-/* 90-96: deep ruby, elite rather than "bad". */
+/* 90-94: racing red. Black carbon fibre with a red light streak, a red-chrome frame, black-lacquer
+   tiara and a white rating number over a red OVR label, like a supercar; --frame-* set the frame metal apart from the card colour. */
 .card.ruby {
-  --accent: #d4243c;
-  --accent-light: #f2a0ab;
-  --accent-deep: #560716;
-  --accent-rgb: 212 36 60;
+  --accent: #e3122f;
+  --accent-light: #ff6d80;
+  --accent-deep: #3a030b;
+  --accent-rgb: 227 18 47;
+  --frame-light: #ff7a8a;
+  --frame: #d0102c;
+  --frame-deep: #24030a;
+}
+
+/* Black carbon dominates; the colour blobs only tint it. */
+.ruby .bgBlobs {
+  opacity: 0.16;
+}
+
+.ruby .overallValue {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f1f4 55%, #b9bac2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 2px 8px rgb(0 0 0 / 75%));
+}
+
+.ruby .overallLabel {
+  color: #ff8a99;
+}
+
+/* Black lacquer inside the red-chrome tiara and jewels. */
+.ruby .framePlate {
+  fill: #0c0c0f;
 }
 
 /* Below 90 or no overall: sapphire blue. */
@@ -379,6 +404,32 @@
   color: rgb(255 255 255 / 14%);
   font-size: 11px;
   line-height: 12px;
+}
+
+/* Country under the skill stars: small flag and three-letter code. */
+.country {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  margin-top: 14px;
+  color: rgb(255 255 255 / 70%);
+  font-family: var(--font-family-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  line-height: 12px;
+}
+
+.countryFlag {
+  width: 18px;
+  height: 12px;
+  object-fit: cover;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 35%);
+}
+
+.champion .country {
+  color: #241a0b;
+  font-weight: var(--font-weight-semibold, 600);
 }
 
 .starOn {

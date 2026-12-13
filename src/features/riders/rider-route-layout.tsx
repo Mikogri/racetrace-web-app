@@ -288,6 +288,16 @@ export default function RiderRouteLayout() {
               key={riderId}
               seed={riderId}
               title={titles[0]?.kind}
+              country={
+                statistics.countryCode
+                  ? {
+                      code: statistics.countryCode.toUpperCase(),
+                      flag: countryFlagCodes[
+                        statistics.countryCode.toUpperCase()
+                      ],
+                    }
+                  : undefined
+              }
               card={statistics.riderCard}
               name={statistics.fullName}
               team={

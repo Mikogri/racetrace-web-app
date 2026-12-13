@@ -309,19 +309,16 @@
   width: 100%;
 }
 .riderResultsTable th:nth-child(5) {
-  min-width: 74px;
+  min-width: 130px;
 }
 .riderResultsTable th:nth-child(6) {
-  min-width: 66px;
-}
-.riderResultsTable th:nth-child(7) {
-  min-width: 110px;
-}
-.riderResultsTable th:nth-child(8) {
   min-width: 129px;
 }
-.riderResultsTable th:nth-child(9) {
+.riderResultsTable th:nth-child(7) {
   min-width: 74px;
+}
+.riderResultsTable th:nth-child(8) {
+  min-width: 90px;
 }
 
 .riderResultsTable th:nth-child(2),
@@ -338,6 +335,22 @@
 .riderResultsTable th:nth-child(n + 5) button {
   justify-content: center;
   text-align: center;
+}
+
+/* Conditions read as text, so they stay left-aligned like the venue. */
+.riderResultsTable th:nth-child(5),
+.riderResultsTable td:nth-child(5) {
+  text-align: left;
+}
+
+.riderResultsTable th:nth-child(5) button {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+/* Awarded points in the ranking's gold. */
+.resultPoints {
+  color: var(--color-rating-top);
 }
 
 .riderResultsTable th button {

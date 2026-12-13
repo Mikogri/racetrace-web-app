@@ -3,8 +3,6 @@ import { useLocation, useNavigate, useOutletContext } from "react-router-dom";
 import { SortableTableHeader } from "../../components/data-display/data-table";
 import { AnimatedNumber } from "../../components/data-display/animated-number";
 import { CyclingText } from "../../components/data-display/cycling-text";
-import { PerformanceValue } from "../../components/data-display/performance-value";
-import { RatingValue } from "../../components/data-display/rating-value";
 import { RiderTableContent } from "./components/rider-table-content";
 import { Pagination } from "../../components/navigation/pagination";
 import { AppTooltip } from "../../components/overlays/tooltip";
@@ -22,14 +20,7 @@ import type { RiderOutletContext } from "./rider-route-layout";
 import styles from "./rider-pages.module.css";
 
 type ResultSort =
-  | "venue"
-  | "date"
-  | "class"
-  | "rating"
-  | "pace"
-  | "consistency"
-  | "preFinal"
-  | "final";
+  "venue" | "date" | "class" | "points" | "condition" | "preFinal" | "final";
 type OverviewRow = RiderOutletContext["overview"]["roundResults"][number];
 type ResultRow = OverviewRow & { sessions: RiderSessionResult[] };
 type SessionEntry = { label: string; value: string };
@@ -39,9 +30,8 @@ const accessors = {
   date: (row: ResultRow) => row.roundStartDate,
   class: (row: ResultRow) =>
     row.competitionClassName ?? row.competitionClassCode,
-  rating: (row: ResultRow) => row.rating,
-  pace: (row: ResultRow) => row.pace,
-  consistency: (row: ResultRow) => row.consistency,
+  points: (row: ResultRow) => row.awardedPoints,
+  condition: (row: ResultRow) => row.condition?.name ?? row.condition?.code,
   preFinal: (row: ResultRow) =>
     bestPosition(row.sessions.filter((session) => !session.isFinal)),
   final: (row: ResultRow) =>
@@ -51,6 +41,10 @@ const accessors = {
   ResultSort,
   (row: ResultRow) => string | number | null | undefined
 >;
+
+function formatCondition(row: ResultRow) {
+  return row.condition?.name ?? row.condition?.code ?? "--";
+}
 
 function bestPosition(sessions: RiderSessionResult[]) {
   const positions = sessions
@@ -226,22 +220,8 @@ export default function RiderResultsPage() {
                 onSort={table.updateSort}
               />
               <SortableTableHeader
-                label="Rating"
-                sortKey="rating"
-                activeSort={table.sortBy}
-                direction={table.sortDirection}
-                onSort={table.updateSort}
-              />
-              <SortableTableHeader
-                label="Pace"
-                sortKey="pace"
-                activeSort={table.sortBy}
-                direction={table.sortDirection}
-                onSort={table.updateSort}
-              />
-              <SortableTableHeader
-                label="Consistency"
-                sortKey="consistency"
+                label="Conditions"
+                sortKey="condition"
                 activeSort={table.sortBy}
                 direction={table.sortDirection}
                 onSort={table.updateSort}
@@ -256,6 +236,13 @@ export default function RiderResultsPage() {
               <SortableTableHeader
                 label="Finals"
                 sortKey="final"
+                activeSort={table.sortBy}
+                direction={table.sortDirection}
+                onSort={table.updateSort}
+              />
+              <SortableTableHeader
+                label="Points"
+                sortKey="points"
                 activeSort={table.sortBy}
                 direction={table.sortDirection}
                 onSort={table.updateSort}
@@ -337,25 +324,11 @@ export default function RiderResultsPage() {
                     </EventClassBadge>
                   </td>
                   <td>
-                    <RatingValue
-                      value={row.rating}
-                      animate={isUpdating}
-                      animationLoop
-                    />
-                  </td>
-                  <td>
-                    <PerformanceValue
-                      value={row.pace}
-                      animate={isUpdating}
-                      animationLoop
-                    />
-                  </td>
-                  <td>
-                    <PerformanceValue
-                      value={row.consistency}
-                      animate={isUpdating}
-                      animationLoop
-                    />
+                    {isUpdating ? (
+                      <CyclingText value={formatCondition(row)} />
+                    ) : (
+                      formatCondition(row)
+                    )}
                   </td>
                   <td>
                     <SessionSequence
@@ -369,6 +342,21 @@ export default function RiderResultsPage() {
                     ) : (
                       formatFinal(row)
                     )}
+                  </td>
+                  <td>
+                    <span className={styles.resultPoints}>
+                      +
+                      {isUpdating ? (
+                        <AnimatedNumber
+                          value={row.awardedPoints}
+                          duration={600}
+                          loop
+                        />
+                      ) : (
+                        row.awardedPoints
+                      )}
+                      p
+                    </span>
                   </td>
                 </tr>
               );

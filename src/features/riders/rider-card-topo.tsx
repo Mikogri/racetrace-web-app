@@ -235,6 +235,91 @@ function sparkle(x: number, y: number, size: number) {
 }
 
 /**
+ * Carbon fibre for ruby cards: a black twill weave (two crossing stripe patterns), a faint crimson
+ * glow and a red light streak skimming across it, like the cockpit of a supercar.
+ */
+function CarbonFibre({ seed }: { seed: string }) {
+  const id = useId();
+  const weave = `${id}-weave`;
+  const glow = `${id}-glow`;
+  const streak = `${id}-streak`;
+  const towA = `${id}-tow-a`;
+  const towB = `${id}-tow-b`;
+  const sheenFibre = `${id}-fibre-sheen`;
+  const r = rng(`carbon:${seed}`);
+  const streakY = r.range(170, 330);
+  return (
+    <g>
+      <defs>
+        {/* Each tow is a soft gradient, so the twill reads as woven fibre rather than tiles. */}
+        <linearGradient id={towA} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#1b1b20" />
+          <stop offset="0.5" stopColor="#141418" />
+          <stop offset="1" stopColor="#0e0e11" />
+        </linearGradient>
+        <linearGradient id={towB} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#0f0f12" />
+          <stop offset="0.5" stopColor="#17171b" />
+          <stop offset="1" stopColor="#111114" />
+        </linearGradient>
+        <pattern
+          id={weave}
+          width={6}
+          height={6}
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(45)"
+        >
+          <rect width={3} height={3} fill={`url(#${towA})`} />
+          <rect x={3} width={3} height={3} fill={`url(#${towB})`} />
+          <rect y={3} width={3} height={3} fill={`url(#${towB})`} />
+          <rect x={3} y={3} width={3} height={3} fill={`url(#${towA})`} />
+        </pattern>
+        <radialGradient id={sheenFibre} cx="0.35" cy="0.45" r="0.7">
+          <stop offset="0" stopColor="#fff" stopOpacity={0.05} />
+          <stop offset="1" stopColor="#fff" stopOpacity={0} />
+        </radialGradient>
+        <radialGradient
+          id={glow}
+          cx={r.range(0.55, 0.8)}
+          cy={r.range(0.12, 0.3)}
+          r="0.8"
+        >
+          <stop offset="0" stopColor="#e0102f" stopOpacity={0.32} />
+          <stop offset="0.45" stopColor="#8a0a1c" stopOpacity={0.12} />
+          <stop offset="1" stopColor="#000" stopOpacity={0} />
+        </radialGradient>
+        <linearGradient id={streak} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#ff2a44" stopOpacity={0} />
+          <stop offset="0.5" stopColor="#ff2a44" stopOpacity={0.5} />
+          <stop offset="1" stopColor="#ff2a44" stopOpacity={0} />
+        </linearGradient>
+      </defs>
+      <rect width={W} height={H} fill={`url(#${weave})`} />
+      <rect width={W} height={H} fill={`url(#${sheenFibre})`} />
+      <rect width={W} height={H} fill={`url(#${glow})`} />
+      {/* A red light streak skimming across the weave. */}
+      <g transform={`rotate(${r.range(-24, -14)} ${W / 2} ${streakY})`}>
+        <rect
+          x={-80}
+          y={streakY - 1}
+          width={W + 160}
+          height={2}
+          fill={`url(#${streak})`}
+        />
+        <rect
+          x={-80}
+          y={streakY - 16}
+          width={W + 160}
+          height={32}
+          fill={`url(#${streak})`}
+          opacity={0.18}
+        />
+      </g>
+    </g>
+  );
+}
+
+/**
  * World champion background: warm marble with grey and gold veins (seeded turbulence, so every
  * champion's slab differs) and darkened edges; the UCI rainbow as a thick, waving sash across the chest
  * with folds, gold trim and a shadow; a golden halo with soft rays behind the head; twinkling gold sparkles and a light sweep on top.
@@ -509,6 +594,7 @@ function TierBackground({
           <stop offset="1" stopColor="#fff" stopOpacity={0} />
         </linearGradient>
       </defs>
+      {tier === "ruby" ? <CarbonFibre seed={seed} /> : null}
       <g filter={`url(#${blur})`} className={styles.bgBlobs}>
         {blobs}
       </g>
