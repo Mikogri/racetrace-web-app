@@ -20,11 +20,184 @@
   outline-offset: 3px;
 }
 
-/* The card: dark metal with a faint warm glow behind the portrait; gold only for the rating and stars. */
+/* The card: dark metal tinted by tier; the tier sets the accent and the ornamental frame. Stars stay gold. */
 .card {
   --card-gold: #e8b923;
+  /* Must match OUT in rider-card-frame.tsx: room for ornaments outside the card. */
+  --frame-out: 90px;
 
+  flex-shrink: 0;
+  margin: 66px 26px 44px;
   font-family: var(--font-family-data);
+}
+
+/* 90-96: deep ruby, elite rather than "bad". */
+.card.ruby {
+  --accent: #d4243c;
+  --accent-light: #f2a0ab;
+  --accent-deep: #560716;
+  --accent-rgb: 212 36 60;
+}
+
+/* Below 90 or no overall: sapphire blue. */
+.card.sapphire {
+  --accent: #4f8ff0;
+  --accent-light: #d4e4ff;
+  --accent-deep: #183c80;
+  --accent-rgb: 79 143 240;
+}
+
+/* 95+: legend, violet. */
+.card.legend {
+  --accent: #b77bff;
+  --accent-light: #f0e2ff;
+  --accent-deep: #4b1a99;
+  --accent-rgb: 183 123 255;
+}
+
+/* Current world champion: white marble, gold and the UCI rainbow, with dark ink for legibility. */
+.card.champion {
+  --accent: #c99a2e;
+  --accent-light: #fff2c4;
+  --accent-deep: #6e4c0c;
+  --accent-rgb: 201 154 46;
+  --ink: #1d1912;
+}
+
+.champion .aura::after {
+  background: linear-gradient(
+    180deg,
+    transparent 46%,
+    rgb(236 226 204 / 50%) 72%
+  );
+}
+
+/* The overall number glows gold on the champion card. */
+.champion .overallValue {
+  background: linear-gradient(180deg, #f7d878 0%, #b8860b 48%, #4e3303 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 0 1px rgb(40 26 4 / 90%))
+    drop-shadow(0 0 10px rgb(255 214 102 / 85%));
+}
+
+/* Labels sit on light marble: near-black ink, full opacity and a heavier weight. */
+.champion .overallLabel,
+.champion .skillLabel,
+.champion .stat dt {
+  color: #241a0b;
+  opacity: 1;
+  font-weight: var(--font-weight-semibold, 600);
+  text-shadow: 0 0 6px rgb(255 248 230 / 90%);
+}
+
+.champion .stars {
+  color: rgb(36 26 11 / 32%);
+}
+
+.champion .starOn {
+  color: #b07a00;
+  text-shadow:
+    0 0 1px #2a1d05,
+    0 0 6px rgb(255 214 102 / 80%);
+}
+
+.champion .name,
+.champion .stat dd {
+  color: var(--ink);
+  text-shadow: 0 1px 10px rgb(255 255 255 / 70%);
+}
+
+.champion .team,
+.champion .category {
+  color: #241a0b;
+  background: rgb(36 26 11 / 13%);
+}
+
+.champion .plate {
+  border-bottom-color: rgb(29 25 18 / 12%);
+}
+
+.champion .stat:not(:nth-child(3n + 1)) {
+  border-left-color: rgb(29 25 18 / 12%);
+}
+
+.champion .framePlate {
+  fill: #fbf6e8;
+}
+
+.champion .frameBand {
+  stroke-width: 3;
+}
+
+.bgMarble {
+  fill: #d8ccb2;
+}
+
+.bgVeinGrey {
+  fill: #5e564a;
+  opacity: 0.6;
+}
+
+.bgVeinGold {
+  fill: #b5841c;
+  opacity: 0.85;
+}
+
+.bgGlory {
+  fill: #f6cf62;
+  opacity: 0.32;
+}
+
+.frameGem {
+  stroke: #fff2c4;
+  stroke-width: 0.6;
+}
+
+.bgTrim {
+  fill: none;
+  stroke: #f3cf6a;
+  stroke-width: 2.4;
+}
+
+.bgSparkle {
+  fill: #fff1b8;
+  animation: bg-twinkle 3.6s ease-in-out infinite;
+}
+
+@keyframes bg-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bgSparkle {
+    animation: none;
+    opacity: 0.7;
+  }
+}
+
+.frameStripe {
+  fill: none;
+  stroke-linecap: butt;
+  stroke-width: 2.6;
+}
+
+.bgAurora {
+  mix-blend-mode: screen;
+  opacity: 0.2;
+}
+
+.bgAurora path {
+  fill: none;
+  stroke: var(--bg-tone);
+  stroke-linecap: round;
 }
 
 .aura {
@@ -34,16 +207,112 @@
   pointer-events: none;
   background: radial-gradient(
     70% 45% at 70% 22%,
-    rgb(232 185 35 / 14%),
+    rgb(var(--accent-rgb) / 12%),
     transparent 70%
   );
+}
+
+/* Blended background filling the whole card (rider-card-topo.tsx): blurred colour blobs under a faint,
+   slightly blurred motif. Tones map to the tier accent colours. */
+.topo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+}
+
+.bgAccent {
+  --bg-tone: var(--accent);
+}
+
+.bgLight {
+  --bg-tone: var(--accent-light);
+}
+
+.bgDeep {
+  --bg-tone: var(--accent-deep);
+}
+
+.bgBlobs {
+  opacity: 0.32;
+}
+
+.bgBlobs ellipse {
+  fill: var(--bg-tone);
+}
+
+.bgMotif {
+  mix-blend-mode: screen;
+}
+
+.bgStar {
+  fill: var(--accent-light);
+}
+
+.bgGlint {
+  fill: none;
+  stroke: var(--accent-light);
+  stroke-linecap: round;
+  stroke-opacity: 0.5;
+  stroke-width: 0.6;
+}
+
+/* A slow light sweep across the card; strength comes from the overall rating. */
+.bgSheen {
+  animation: bg-sheen 7s ease-in-out infinite;
+}
+
+@keyframes bg-sheen {
+  0%,
+  35% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(680px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bgSheen {
+    animation: none;
+    transform: translateX(300px);
+  }
+}
+
+.bgBand {
+  fill: none;
+  stroke: var(--bg-tone);
+  stroke-linecap: round;
+  stroke-opacity: 0.1;
+}
+
+.bgLine {
+  fill: none;
+  stroke: var(--bg-tone);
+  stroke-opacity: 0.22;
+  stroke-width: 0.8;
+}
+
+.bgDot {
+  fill: var(--bg-tone);
+  fill-opacity: 0.22;
+}
+
+.bgShard {
+  fill: var(--bg-tone);
+  fill-opacity: 0.08;
+  stroke: var(--bg-tone);
+  stroke-opacity: 0.18;
+  stroke-width: 0.6;
 }
 
 .aura::after {
   position: absolute;
   inset: 0;
   content: "";
-  background: linear-gradient(180deg, transparent 42%, rgb(8 8 10 / 72%) 70%);
+  background: linear-gradient(180deg, transparent 42%, rgb(8 8 10 / 55%) 70%);
 }
 
 .hero {
@@ -60,25 +329,32 @@
   flex-direction: column;
   align-items: center;
   width: 72px;
-  padding-top: 6px;
+  margin-left: 8px;
+  padding-top: 16px;
 }
 
 .overallValue {
   font-family: var(--font-family-mono);
-  font-size: 56px;
+  font-size: 66px;
   font-weight: var(--font-weight-semibold, 600);
   font-variant-numeric: tabular-nums;
   line-height: 1;
-  background: linear-gradient(180deg, #fff3c4 0%, #f2c94c 45%, #b8860b 100%);
+  background: linear-gradient(
+    180deg,
+    var(--accent-light) 0%,
+    var(--accent) 50%,
+    var(--accent-deep) 100%
+  );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 2px 10px rgb(232 185 35 / 35%));
+  filter: drop-shadow(0 2px 8px rgb(0 0 0 / 60%));
 }
 
 .overallLabel {
   margin-top: 4px;
-  color: rgb(255 236 179 / 75%);
+  color: var(--accent-light);
+  opacity: 0.8;
   font-family: var(--font-family-mono);
   font-size: 10px;
   letter-spacing: 0.16em;
@@ -181,7 +457,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   row-gap: 18px;
-  margin: auto 0 4px;
+  margin: auto 0 46px;
 }
 
 /* No boxes: a large number over a short label, columns split by faint hairlines. */
@@ -214,4 +490,47 @@
   font-size: 10px;
   letter-spacing: 0.2em;
   line-height: 12px;
+}
+
+/* Ornamental frame (rider-card-frame.tsx): engraved metal lines and filigree in the tier colours, no glow. */
+.frame {
+  position: absolute;
+  z-index: 3;
+  inset: calc(var(--frame-out) * -1);
+  width: calc(100% + var(--frame-out) * 2);
+  height: calc(100% + var(--frame-out) * 2);
+  max-width: none;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--frame-metal);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1;
+}
+
+.frameBand {
+  stroke-width: 2.5;
+}
+
+.legend .frameBand {
+  stroke-width: 3;
+}
+
+.sapphire .frameBand {
+  stroke-width: 1.5;
+}
+
+.frameBold {
+  stroke-width: 1.6;
+}
+
+.frameFill {
+  fill: var(--frame-metal);
+  stroke: none;
+}
+
+.framePlate {
+  fill: #141318;
+  stroke: var(--frame-metal);
 }

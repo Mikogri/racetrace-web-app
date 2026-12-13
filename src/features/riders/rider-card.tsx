@@ -1,9 +1,13 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { ReactNode } from "react";
 import { ReflectiveCard } from "../../components/effects/reflective-card";
 import { SpecularButton } from "../../components/effects/specular-button";
 import { Dialog } from "../../components/overlays/dialog";
+import { joinClassNames } from "../../utils/join-class-names";
 import type { RiderOverview } from "./api/get-rider-overview";
+import type { RiderTitleKind } from "./api/get-rider-titles";
+import { CARD_HEIGHT, CARD_WIDTH, RiderCardFrame } from "./rider-card-frame";
+import { RiderCardTopo } from "./rider-card-topo";
 import styles from "./rider-card.module.css";
 
 const ratings = [
@@ -16,9 +20,34 @@ const ratings = [
 ] as const;
 
 /**
+ * Card tier: the current world champion gets the white-gold rainbow card whatever the rating; otherwise
+ * by overall, 95+ legend (violet), 90-94 ruby (red), below 90 or none sapphire (blue).
+ */
+const tiers = {
+  champion: { min: Infinity, tint: "#f1ead8" },
+  legend: { min: 95, tint: "#9a76e8" },
+  ruby: { min: 90, tint: "#a8626b" },
+  sapphire: { min: -Infinity, tint: "#7f9fd0" },
+} as const;
+
+type RiderCardTier = keyof typeof tiers;
+
+function riderCardTier(
+  overall: number | null | undefined,
+  title: RiderTitleKind | undefined,
+): RiderCardTier {
+  // Only the world title has its own card so far; continental and national titles fall back to the rating.
+  if (title === "world") return "champion";
+  const value = overall ?? 0;
+  if (value >= tiers.legend.min) return "legend";
+  if (value >= tiers.ruby.min) return "ruby";
+  return "sapphire";
+}
+
+/**
  * Opens the rider card from the profile photo (`children`): a faint Specular Button rim marks that
  * a card exists and lights up on hover. The card is a Reflective Card with the overall rating, skill stars, a large portrait,
- * the name plate and six rating tiles.
+ * the name plate and six ratings; its colour, frame and background follow the tier from `riderCardTier`.
  */
 export function RiderCard({
   card,
@@ -26,6 +55,8 @@ export function RiderCard({
   team,
   category,
   photo,
+  seed,
+  title,
   children,
 }: {
   card: NonNullable<RiderOverview["statistics"]["riderCard"]>;
@@ -33,9 +64,15 @@ export function RiderCard({
   team?: string | undefined;
   category?: string | undefined;
   photo?: string | undefined;
+  /** Seeds the background pattern (the rider id), so each rider always gets the same one. */
+  seed?: string | undefined;
+  /** Most prestigious current championship title (`useRiderTitles`); "world" gets the rainbow card. */
+  title?: RiderTitleKind | undefined;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const tier = riderCardTier(card.overall, title);
+  const clipId = `${useId()}-shape`;
 
   return (
     <>
@@ -59,18 +96,26 @@ export function RiderCard({
         onClose={() => setOpen(false)}
       >
         <ReflectiveCard
-          className={styles.card}
-          width={400}
-          height={560}
+          className={joinClassNames(styles.card, styles[tier])}
+          width={CARD_WIDTH}
+          height={CARD_HEIGHT}
+          clip={`url("#${clipId}")`}
           radius={10}
-          tint="#b8a27a"
+          tint={tiers[tier].tint}
           metalness={0.9}
           roughness={0.4}
           shine={0.55}
           glare={0.5}
           tiltStrength={9}
+          decoration={<RiderCardFrame tier={tier} clipId={clipId} />}
         >
-          <span className={styles.aura} aria-hidden="true" />
+          <span className={styles.aura} aria-hidden="true">
+            <RiderCardTopo
+              tier={tier}
+              seed={seed ?? name}
+              overall={card.overall}
+            />
+          </span>
 
           <div className={styles.hero}>
             <div className={styles.rank}>

@@ -2,6 +2,7 @@
  * Reflective Card from React Bits (https://reactbits.dev/components/reflective-card, MIT + Commons Clause),
  * adapted: CSS module instead of a global stylesheet, a named export, content passed as children,
  * no video or webcam reflection (only the brushed-metal plate with its studio light, glare and tilt),
+ * an unclipped `decoration` slot, an optional `clip` shape,
  * and settings mirrored into a ref from an effect instead of during render.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -11,6 +12,10 @@ import styles from "./reflective-card.module.css";
 
 export interface ReflectiveCardProps {
   children?: ReactNode;
+  /** Drawn over the card without clipping (e.g. a frame whose ornaments stick out); tilts with the card. */
+  decoration?: ReactNode;
+  /** CSS clip-path for a non-rectangular card (e.g. `url(#shape)`); drops the rectangular rim and shadow. */
+  clip?: string | undefined;
   tint?: string;
   metalness?: number;
   roughness?: number;
@@ -372,6 +377,8 @@ const createRenderer = (canvas: HTMLCanvasElement) => {
 
 export function ReflectiveCard({
   children,
+  decoration,
+  clip,
   tint = "#ffffff",
   metalness = 1,
   roughness = 0.3,
@@ -675,10 +682,26 @@ export function ReflectiveCard({
       className={[styles.card, className].filter(Boolean).join(" ")}
       style={{ ...cardStyle, ...style }}
     >
-      <div ref={bodyRef} className={styles.body}>
-        <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
-        <div className={styles.content}>{children}</div>
-        <span className={styles.rim} />
+      <div
+        ref={bodyRef}
+        className={[styles.body, clip && styles.shaped]
+          .filter(Boolean)
+          .join(" ")}
+      >
+        <canvas
+          ref={canvasRef}
+          className={styles.canvas}
+          style={clip ? { clipPath: clip } : undefined}
+          aria-hidden="true"
+        />
+        <div
+          className={styles.content}
+          style={clip ? { clipPath: clip } : undefined}
+        >
+          {children}
+        </div>
+        {clip ? null : <span className={styles.rim} />}
+        {decoration}
       </div>
     </div>
   );

@@ -4,6 +4,10 @@ import riderRedWhite from "../assets/riders/rider-red-white.png";
 import riderRed from "../assets/riders/rider-red.png";
 import riderWhite from "../assets/riders/rider-white.png";
 import riderYellowBlack from "../assets/riders/rider-yellow-black.png";
+import riderWorldChampion from "../assets/riders/rider-world-champion.webp";
+
+/** Rider in the white UCI rainbow kit, used for the current world champion. */
+export const worldChampionImage = riderWorldChampion;
 
 const riderImages = [
   riderBlue,

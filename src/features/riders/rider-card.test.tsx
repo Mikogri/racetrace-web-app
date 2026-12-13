@@ -48,3 +48,63 @@ it.each([
     expect(screen.queryByRole("dialog")).toBeNull();
   },
 );
+
+it.each([
+  [97, "legend"],
+  [95, "legend"],
+  [94, "ruby"],
+  [90, "ruby"],
+  [89, "sapphire"],
+  [undefined, "sapphire"],
+])("uses the tier frame for overall %s", (overall, tier) => {
+  render(
+    <RiderCard
+      name="Test Rider"
+      card={{
+        aggression: 50,
+        physicality: 50,
+        composure: 50,
+        technique: 50,
+        speed: 50,
+        racecraft: 50,
+        skills: 3,
+        overall,
+      }}
+    >
+      <img alt="" />
+    </RiderCard>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Open Rider Card" }));
+  expect(
+    screen.getByRole("dialog").querySelector("[data-tier]"),
+  ).toHaveAttribute("data-tier", tier);
+});
+
+it.each([
+  ["world", "champion"],
+  ["continental", "sapphire"],
+  ["national", "sapphire"],
+] as const)("uses the %s title for the card tier (%s)", (title, tier) => {
+  render(
+    <RiderCard
+      name="Test Rider"
+      title={title}
+      card={{
+        aggression: 50,
+        physicality: 50,
+        composure: 50,
+        technique: 50,
+        speed: 50,
+        racecraft: 50,
+        skills: 3,
+        overall: 80,
+      }}
+    >
+      <img alt="" />
+    </RiderCard>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Open Rider Card" }));
+  expect(
+    screen.getByRole("dialog").querySelector("[data-tier]"),
+  ).toHaveAttribute("data-tier", tier);
+});

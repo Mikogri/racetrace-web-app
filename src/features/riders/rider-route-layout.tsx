@@ -19,8 +19,9 @@ import {
   getKnownCategories,
   juniorCategoryForAge,
 } from "../../utils/categories";
-import { riderImageFromId } from "../../utils/rider-image";
+import { riderImageFromId, worldChampionImage } from "../../utils/rider-image";
 import { useRiderOverview, type RiderOverview } from "./api/get-rider-overview";
+import { useRiderTitles } from "./api/get-rider-titles";
 import { type RiderSessionResult } from "./api/rider-session-schema";
 import { type RiderTeamHistoryItem } from "./api/team-history-schema";
 import styles from "./rider-route-layout.module.css";
@@ -204,10 +205,21 @@ export default function RiderRouteLayout() {
   const overview = overviewQuery.data ?? emptyRiderOverview(riderId);
   const sessionResults = overview.sessionResults;
   const statistics = overviewQuery.data?.statistics;
-  const riderImage = riderImageFromId(
-    statistics?.uciId ?? riderId,
-    statistics?.fullName,
-  );
+  const { titles, isPending: titlesPending } = useRiderTitles({
+    riderId: statistics?.riderId,
+    category: statistics?.currentCategory,
+    countryCode: statistics?.countryCode,
+  });
+  // The photo depends on the rider's titles (the current world champion always appears in the
+  // rainbow kit), so it waits for the rider and their titles instead of flashing the regular one.
+  const photoReady =
+    hasDataError ||
+    (Boolean(statistics) && !overviewQuery.isPlaceholderData && !titlesPending);
+  const riderImage = !photoReady
+    ? undefined
+    : titles[0]?.kind === "world"
+      ? worldChampionImage
+      : riderImageFromId(statistics?.uciId ?? riderId, statistics?.fullName);
   const country = countryDetails(statistics?.countryCode ?? null);
   const riderGender = statistics?.gender ?? statistics?.sex;
   const riderFilterOptions = useMemo(
@@ -271,9 +283,11 @@ export default function RiderRouteLayout() {
       <header className={styles.riderHeader}>
         <BackButton fallback={routes.ranking} useHistoryFallback={false} />
         <div className={styles.riderIdentity}>
-          {!overviewQuery.isPlaceholderData && statistics?.riderCard ? (
+          {photoReady && statistics?.riderCard ? (
             <RiderCard
               key={riderId}
+              seed={riderId}
+              title={titles[0]?.kind}
               card={statistics.riderCard}
               name={statistics.fullName}
               team={
@@ -293,7 +307,7 @@ export default function RiderRouteLayout() {
             </RiderCard>
           ) : (
             <div className={styles.profile}>
-              <img src={riderImage} alt="" />
+              {riderImage ? <img src={riderImage} alt="" /> : null}
             </div>
           )}
           <div className={styles.riderCopy}>
