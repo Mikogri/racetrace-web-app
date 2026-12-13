@@ -2095,6 +2095,318 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/admin/riders/{riderId}/card": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    riderId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RiderCardEditorDto"];
+                        "text/json": components["schemas"]["RiderCardEditorDto"];
+                        "text/plain": components["schemas"]["RiderCardEditorDto"];
+                    };
+                };
+                /** @description Invalid query, payload or model binding. Framework validation uses Problem Details; domain validation uses the API error envelope. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        } | {
+                            detail?: null | string;
+                            errors?: {
+                                [key: string]: string[];
+                            };
+                            instance?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            title?: null | string;
+                            type?: null | string;
+                        };
+                    };
+                };
+                /** @description API access, database or upstream error. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description API access, database or upstream error. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Requested resource unavailable, conflicting operation or invalid imported data. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Requested resource unavailable, conflicting operation or invalid imported data. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Requested resource unavailable, conflicting operation or invalid imported data. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description API access, database or upstream error. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description API access, database or upstream error. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    riderId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["RiderCardDto"];
+                    "application/json": components["schemas"]["RiderCardDto"];
+                    "text/json": components["schemas"]["RiderCardDto"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RiderCardDto"];
+                        "text/json": components["schemas"]["RiderCardDto"];
+                        "text/plain": components["schemas"]["RiderCardDto"];
+                    };
+                };
+                /** @description Invalid query, payload or model binding. Framework validation uses Problem Details; domain validation uses the API error envelope. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        } | {
+                            detail?: null | string;
+                            errors?: {
+                                [key: string]: string[];
+                            };
+                            instance?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            title?: null | string;
+                            type?: null | string;
+                        };
+                    };
+                };
+                /** @description API access, database or upstream error. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description API access, database or upstream error. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Requested resource unavailable, conflicting operation or invalid imported data. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Requested resource unavailable, conflicting operation or invalid imported data. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Requested resource unavailable, conflicting operation or invalid imported data. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description API access, database or upstream error. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description API access, database or upstream error. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/round-images/convert-webp": {
         parameters: {
             query?: never;
@@ -12843,6 +13155,27 @@ export interface components {
             /** Format: double */
             time: null | number;
         };
+        RiderCardDto: {
+            /** Format: int32 */
+            aggression: number;
+            /** Format: int32 */
+            composure: number;
+            /** Format: int32 */
+            overall?: null | number;
+            /** Format: int32 */
+            physicality: number;
+            /** Format: int32 */
+            racecraft: number;
+            /** Format: int32 */
+            skills: number;
+            /** Format: int32 */
+            speed: number;
+            /** Format: int32 */
+            technique: number;
+        };
+        RiderCardEditorDto: {
+            card: null | components["schemas"]["RiderCardDto"];
+        };
         RiderChartStatisticsDto: {
             cumulativePointsByRound: {
                 [key: string]: number;
@@ -12973,6 +13306,7 @@ export interface components {
             rankingPosition: null | number;
             /** Format: double */
             rating: null | number;
+            riderCard: null | components["schemas"]["RiderCardDto"];
             /** Format: int64 */
             riderId: number;
             speed: components["schemas"]["RiderSpeedDto"];

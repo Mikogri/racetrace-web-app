@@ -15,6 +15,8 @@ type DialogProps = {
   initialFocusRef?: RefObject<HTMLElement | null>;
   closeOnBackdrop?: boolean;
   className?: string;
+  /** `bare` drops the frosted sheet so the content (e.g. a card) stands on the backdrop alone. */
+  surface?: "sheet" | "bare";
 };
 
 export function Dialog({
@@ -25,6 +27,7 @@ export function Dialog({
   initialFocusRef,
   closeOnBackdrop = true,
   className,
+  surface = "sheet",
 }: DialogProps) {
   const { dialogRef, handleKeyDown } = useDialogFocus(
     open,
@@ -44,7 +47,11 @@ export function Dialog({
     >
       <div
         ref={dialogRef}
-        className={joinClassNames(styles.dialog, className)}
+        className={joinClassNames(
+          styles.dialog,
+          surface === "bare" && styles.bare,
+          className,
+        )}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

@@ -1,0 +1,17 @@
+/* Specular Button from React Bits (MIT + Commons Clause): only the light; the caller styles the button. */
+.button {
+  position: relative;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Drawn above the content: it is only a line on the edge, so it can wrap an image. */
+.light {
+  position: absolute;
+  inset: -24px;
+  z-index: 3;
+  display: block;
+  width: calc(100% + 48px);
+  height: calc(100% + 48px);
+  pointer-events: none;
+}

@@ -26,6 +26,7 @@ import { type RiderTeamHistoryItem } from "./api/team-history-schema";
 import styles from "./rider-route-layout.module.css";
 import { pageMeta } from "../../config/seo";
 import { usePageMeta } from "../../hooks/use-page-meta";
+import { RiderCard } from "./rider-card";
 
 const countries: Record<string, { name: string; flag: string }> = {
   AND: { name: "Andorra", flag: "🇦🇩" },
@@ -270,9 +271,31 @@ export default function RiderRouteLayout() {
       <header className={styles.riderHeader}>
         <BackButton fallback={routes.ranking} useHistoryFallback={false} />
         <div className={styles.riderIdentity}>
-          <div className={styles.profile}>
-            <img src={riderImage} alt="" />
-          </div>
+          {!overviewQuery.isPlaceholderData && statistics?.riderCard ? (
+            <RiderCard
+              key={riderId}
+              card={statistics.riderCard}
+              name={statistics.fullName}
+              team={
+                statistics.teamName
+                  ? normalizeDisplayName(statistics.teamName)
+                  : undefined
+              }
+              category={
+                formatCategoryLabel(statistics.currentCategory ?? "") ||
+                undefined
+              }
+              photo={riderImage}
+            >
+              <div className={styles.profile}>
+                <img src={riderImage} alt="" />
+              </div>
+            </RiderCard>
+          ) : (
+            <div className={styles.profile}>
+              <img src={riderImage} alt="" />
+            </div>
+          )}
           <div className={styles.riderCopy}>
             <div className={styles.nation}>
               {countryFlagCodes[

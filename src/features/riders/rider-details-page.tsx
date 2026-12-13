@@ -172,8 +172,8 @@ function statisticRows(
 
   return [
     {
-      label: "Seasons",
-      value: String(distinctCount(results.map((result) => result.season))),
+      label: "Sessions",
+      value: String(distinctCount(results.map((result) => result.sessionId))),
     },
     {
       label: "Wins",

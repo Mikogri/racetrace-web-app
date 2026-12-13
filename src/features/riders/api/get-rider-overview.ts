@@ -31,6 +31,18 @@ const speedGroupSchema = z.object({
 });
 
 const statisticsSchema = z.object({
+  riderCard: z
+    .object({
+      aggression: z.number().int().min(0).max(100),
+      physicality: z.number().int().min(0).max(100),
+      composure: z.number().int().min(0).max(100),
+      technique: z.number().int().min(0).max(100),
+      speed: z.number().int().min(0).max(100),
+      racecraft: z.number().int().min(0).max(100),
+      skills: z.number().int().min(1).max(5),
+      overall: z.number().int().min(0).max(100).nullish(),
+    })
+    .nullish(),
   riderId: entityIdSchema,
   uciId: nullableStringSchema,
   firstName: nullableStringSchema,
