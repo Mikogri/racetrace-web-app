@@ -12,6 +12,7 @@ import {
   YAxis,
 } from "recharts";
 import { PerformanceRadar } from "../../components/charts/performance-radar";
+import { ratingHistoryAxisMinimum } from "../../components/charts/chart-data";
 import {
   PositionChart,
   type PositionChartPoint,
@@ -513,7 +514,9 @@ export default function RiderDetailsPage() {
             title="// Rating"
             compact
             scale="rating"
-            ratingFloor={50}
+            ratingFloor={ratingHistoryAxisMinimum(
+              ratingByRound.map((point) => point.position),
+            )}
             series={chartSeries(ratingByRound, "var(--color-chart-rating)")}
           />
         </div>

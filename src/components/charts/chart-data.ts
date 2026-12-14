@@ -8,6 +8,17 @@ export function positionChartPointKey(point: IdentifiableChartPoint) {
   return point.tooltipKey ?? point.tooltipLabel ?? point.label;
 }
 
+export function ratingHistoryAxisMinimum(values: readonly (number | null)[]) {
+  const valid = values.filter(
+    (value): value is number => value !== null && value >= 0 && value <= 100,
+  );
+  if (valid.length === 0) return 0;
+
+  const paddedMinimum = Math.floor((Math.min(...valid) - 5) / 10) * 10;
+  // Keep at least 20 rating points visible so small swings stay in proportion.
+  return Math.max(0, Math.min(80, paddedMinimum));
+}
+
 export function metricAxisConfiguration(values: number[]) {
   const finiteValues = values
     .filter(Number.isFinite)
