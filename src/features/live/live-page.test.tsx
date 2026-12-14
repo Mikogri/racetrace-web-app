@@ -28,11 +28,11 @@ vi.mock("./api/get-live", () => ({
   useChronoRaceSessionResults: () => ({ data: undefined }),
 }));
 
-it("reverses provider stages across categories without moving junior qualifying above finals", () => {
+it("orders race stages chronologically even if the provider sends finals first", () => {
   fixture.stages = [
     [
       "elite_men",
-      ["Timed Training", "Qualification 1", "Qualification 2", "Final"],
+      ["Final", "Qualification 2", "Timed Training", "Qualification 1"],
     ],
     ["junior_men", ["Timed Training", "Qualification", "Final"]],
   ];
@@ -46,11 +46,11 @@ it("reverses provider stages across categories without moving junior qualifying 
       .getAllByRole("heading", { level: 2 })
       .map((heading) => heading.textContent),
   ).toEqual([
-    "Finals",
-    "Qualifying 2",
-    "Qualifying 1",
-    "Qualifying",
     "Timed Training",
+    "Qualifying",
+    "Qualifying 1",
+    "Qualifying 2",
+    "Finals",
   ]);
 });
 
@@ -71,7 +71,7 @@ it("retains every group if categories contain conflicting stage sequences", () =
   ).toEqual(["Stage A", "Stage B"]);
 });
 
-it("orders unfamiliar stages by provider sequence, not session names", () => {
+it("keeps unfamiliar stages in the order they first appear in the provider catalog", () => {
   fixture.stages = [
     ["elite_men", ["Warmup", "Stage Alpha", "Stage Beta", "Decider"]],
     ["junior_men", ["Warmup", "Junior Heat", "Decider"]],
@@ -85,5 +85,5 @@ it("orders unfamiliar stages by provider sequence, not session names", () => {
     screen
       .getAllByRole("heading", { level: 2 })
       .map((heading) => heading.textContent),
-  ).toEqual(["Decider", "Stage Beta", "Stage Alpha", "Junior Heat", "Warmup"]);
+  ).toEqual(["Warmup", "Stage Alpha", "Stage Beta", "Decider", "Junior Heat"]);
 });

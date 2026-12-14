@@ -3,6 +3,29 @@ import { describe, expect, it } from "vitest";
 import * as metadata from "./domain-metadata";
 
 describe("domain display metadata", () => {
+  it.each([
+    [
+      ["Final", "Q2", "Q1"],
+      ["Q1", "Q2", "Final"],
+    ],
+    [
+      ["Final", "Quali", "Seeding"],
+      ["Seeding", "Quali", "Final"],
+    ],
+    [
+      ["SF", "Final", "Quali"],
+      ["Quali", "SF", "Final"],
+    ],
+    [
+      ["Final", "timed_training", "Q1", "Practice"],
+      ["Practice", "timed_training", "Q1", "Final"],
+    ],
+  ])("orders racing sessions chronologically", (input, expected) => {
+    expect(
+      [...input].sort(metadata.compareSessionTypesChronologically),
+    ).toEqual(expected);
+  });
+
   it("preserves contextual fallback labels and displays unknown types without dropping their names", () => {
     expect(metadata.formatSessionLabel).toBeTypeOf("function");
     expect(metadata.formatSessionLabel("Q1", "shortName")).toBe("Quali 1");

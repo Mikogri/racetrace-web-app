@@ -183,6 +183,26 @@ export function formatSessionLabel(
   return item?.[field] || fallback || readable(value);
 }
 
+export function compareSessionTypesChronologically(
+  left: string,
+  right: string,
+) {
+  function order(value: string) {
+    const item = findLabel(metadata.sessionTypes, value);
+    const fallback = findLabel(fallbackSessions, value);
+    const normalized = key(item?.code ?? fallback?.code ?? value);
+    // The catalog's display order puts practice after race results.
+    if (normalized === "practice" || normalized === "training") return -2;
+    if (normalized === "timedtraining") return -1;
+    return (
+      item?.displayOrder ??
+      (fallback ? fallback.displayOrder * 10 : Number.MAX_SAFE_INTEGER)
+    );
+  }
+
+  return order(left) - order(right);
+}
+
 export function formatLiveSessionLabel(
   session: { sessionType: string | null; name: string },
   field: SessionLabel = "name",

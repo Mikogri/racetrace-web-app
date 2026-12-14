@@ -9,6 +9,7 @@ import {
 import { routes } from "../../config/routes";
 import { formatCategoryLabel } from "../../utils/categories";
 import {
+  compareSessionTypesChronologically,
   formatLiveSessionLabel,
   formatSessionLabel,
   useDomainMetadata,
@@ -26,47 +27,17 @@ import { usePageMeta } from "../../hooks/use-page-meta";
 
 function groupSessions(items: LiveSession[]) {
   const groups = new Map<string, LiveSession[]>();
-  const previousByCategory = new Map<string | null, string>();
-  const earlierStages = new Map<string, Set<string>>();
-  const laterStageCounts = new Map<string, number>();
   for (const session of items) {
     const key = session.sessionType ?? session.name;
     groups.set(key, [...(groups.get(key) ?? []), session]);
-    const previous = previousByCategory.get(session.category);
-    // Catalog stages are chronological within each category. Display later stages first.
-    if (previous !== undefined && previous !== key) {
-      const earlier = earlierStages.get(key) ?? new Set<string>();
-      if (!earlier.has(previous)) {
-        earlier.add(previous);
-        laterStageCounts.set(
-          previous,
-          (laterStageCounts.get(previous) ?? 0) + 1,
-        );
-      }
-      earlierStages.set(key, earlier);
-    }
-    previousByCategory.set(session.category, key);
   }
-  const pending = new Set(groups.keys());
-  const ordered: string[] = [];
-  while (pending.size > 0) {
-    const key = [...pending].find((stage) => !laterStageCounts.get(stage));
-    // Conflicting provider sequences: retain remaining catalog order, without losing groups.
-    if (key === undefined) {
-      ordered.push(...pending);
-      break;
-    }
-    pending.delete(key);
-    ordered.push(key);
-    for (const earlier of earlierStages.get(key) ?? []) {
-      laterStageCounts.set(earlier, laterStageCounts.get(earlier)! - 1);
-    }
-  }
-  return ordered.map((key) => ({
-    key,
-    label: formatSessionLabel(key, "groupName"),
-    sessions: groups.get(key)!,
-  }));
+  return [...groups.keys()]
+    .sort(compareSessionTypesChronologically)
+    .map((key) => ({
+      key,
+      label: formatSessionLabel(key, "groupName"),
+      sessions: groups.get(key)!,
+    }));
 }
 
 function LiveSessionCard({

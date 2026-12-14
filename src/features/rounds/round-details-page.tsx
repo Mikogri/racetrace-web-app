@@ -5,6 +5,7 @@ import { RouteLoadingPage } from "../../app/routes/route-states";
 import type { SortDirection } from "../../components/data-display/data-table";
 import { normalizeDisplayName } from "../../utils/display-name";
 import {
+  compareSessionTypesChronologically,
   formatSessionLabel,
   useDomainMetadata,
 } from "../../utils/domain-metadata";
@@ -140,20 +141,22 @@ export default function RoundDetailsPage() {
     : (categories.find((item) => item === "elite_men") ?? categories[0] ?? "");
   const sessionTypes = [
     "all",
-    ...new Set([
-      ...(sessionsQuery.data?.items ?? [])
-        .filter((item) =>
-          selectedCategory === "open_men"
-            ? item.category === "elite_men" || item.category === "junior_men"
-            : selectedCategory === "open_women"
-              ? item.category === "elite_women" ||
-                item.category === "junior_women"
-              : item.category === selectedCategory,
-        )
-        .map((item) => item.sessionType)
-        .filter((item): item is string => Boolean(item)),
-      ...(sessionType && sessionType !== "all" ? [sessionType] : []),
-    ]),
+    ...[
+      ...new Set([
+        ...(sessionsQuery.data?.items ?? [])
+          .filter((item) =>
+            selectedCategory === "open_men"
+              ? item.category === "elite_men" || item.category === "junior_men"
+              : selectedCategory === "open_women"
+                ? item.category === "elite_women" ||
+                  item.category === "junior_women"
+                : item.category === selectedCategory,
+          )
+          .map((item) => item.sessionType)
+          .filter((item): item is string => Boolean(item)),
+        ...(sessionType && sessionType !== "all" ? [sessionType] : []),
+      ]),
+    ].sort(compareSessionTypesChronologically),
   ];
   const selectedSessionType = sessionTypes.includes(sessionType)
     ? sessionType
