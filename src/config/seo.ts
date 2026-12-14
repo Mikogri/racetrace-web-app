@@ -24,7 +24,7 @@ export const pageMeta = {
   ranking: {
     title: "Downhill Rider Rankings & MTB Ratings | Race Trace MTB",
     description:
-      "Downhill rider rankings and MTB rider ratings built from World Cup results: pace, consistency, points and finals across seasons and tracks.",
+      "Downhill rider rankings based on observed race performance in the selected results. Rating combines Pace, Consistency and Result Score, not talent or potential.",
   },
   live: {
     title: "Downhill Live Timing & MTB World Cup Live Results | Race Trace MTB",
@@ -44,7 +44,7 @@ export const pageMeta = {
   about: {
     title: "About Race Trace MTB | Independent Downhill Analytics",
     description:
-      "Race Trace MTB is an independent, unofficial analytics project for UCI mountain bike downhill racing data, results and performance statistics.",
+      "Methodology for Race Trace MTB’s downhill metrics: what Pace, Consistency, Rating and Confidence measure, and how to interpret recorded race performance.",
   },
   privacyPolicy: {
     title: "Privacy Policy | Race Trace MTB",

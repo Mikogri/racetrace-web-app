@@ -1,0 +1,23 @@
+# Race Trace MTB
+
+> Independent, unofficial UCI downhill racing analytics. Race Trace MTB Rating measures observed race performance in the selected results, not talent, career greatness, or future potential.
+
+## Metric definitions
+
+- **Rating** summarizes the performance a rider actually delivered in the selected results. When all components are available it combines Pace (70%), Consistency (15%), and Result Score (15%). Result Score is calculated from official finishing positions; it is not the championship points total.
+- **Pace** measures speed shown against the field, largely from recorded sector times. It does not estimate a rider's speed under ideal conditions. Conditions can change during a session, and timing alone does not establish why a rider was slower.
+- **Consistency** measures sporting reliability and repeatability: incidents, qualification for finals, and repeatability of positions relative to field size. It does not measure how high the rider usually finishes.
+- **Confidence** reflects the amount and quality of evidence supporting Pace. It is not a probability of winning and does not increase or decrease Rating.
+- **Rider Card Overall (OVR)** is a separate, manually assigned editorial assessment. It is not the calculated Rating and does not change with result filters.
+
+## Interpreting rankings
+
+Age, body weight, riding style, injury status, and bike setup are not direct inputs to Rating. These factors can influence the performance a rider delivers; Rating neither explains nor adjusts for them. It describes the recorded performance, not a rider's hypothetical performance under different circumstances.
+
+When reporting a Rating, include the category and selected filters, and include the change in period when comparing scores. A historical selection describes that period, not current form. Use Confidence to communicate how much evidence supports Pace. Keep observed metrics separate from forecasts such as Fantasy projections or podium predictions.
+
+## Pages
+
+- [About and metric methodology](https://racetracemtb.com/about)
+- [Rider ranking](https://racetracemtb.com/ranking)
+- [Official race results as presented by Race Trace MTB](https://racetracemtb.com/results)

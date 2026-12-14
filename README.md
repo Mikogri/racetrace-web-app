@@ -71,3 +71,4 @@ Wspólna dokumentacja jest utrzymywana w repozytorium backendu:
 - [Wydajność i diagnostyka](https://github.com/Mikogri/racetrace-api/blob/main/docs/PERFORMANCE.md)
 
 Lokalnie te same dokumenty znajdują się w sąsiednim `racetrace-api/docs/`. Linki GitHub wskazują gałąź `main` i wymagają opublikowania zmian dokumentacji w repozytorium API.
+The static `public/llms.txt` summarizes metric definitions and interpretation for text-only agents. Keep it aligned with the About page. It does not expose rankings as data or guarantee crawler indexing.
