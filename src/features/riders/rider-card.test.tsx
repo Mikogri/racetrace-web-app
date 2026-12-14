@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { RiderCard } from "./rider-card";
+import styles from "./rider-card.module.css";
 
 it.each([
   [89, "89"],
@@ -22,7 +23,7 @@ it.each([
           technique: 91,
           speed: 80,
           racecraft: 74,
-          skills: 4,
+          skills: 4.5,
           overall,
         }}
       >
@@ -45,7 +46,9 @@ it.each([
     );
     expect(within(dialog).getByText("Skills")).toBeTruthy();
     expect(within(dialog).getByText("GBR")).toBeTruthy();
-    expect(within(dialog).getByLabelText("4 out of 5 stars")).toBeTruthy();
+    const stars = within(dialog).getByLabelText("4.5 out of 5 stars");
+    expect(stars.querySelectorAll(`.${styles.halfStar}`)).toHaveLength(1);
+    expect(stars.querySelectorAll(`.${styles.starOn}`)).toHaveLength(5);
     fireEvent.keyDown(dialog, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
   },

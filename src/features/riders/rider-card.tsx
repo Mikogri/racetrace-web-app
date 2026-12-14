@@ -135,9 +135,18 @@ export function RiderCard({
                   <span
                     key={index}
                     aria-hidden="true"
-                    className={index < card.skills ? styles.starOn : undefined}
+                    className={
+                      card.skills >= index + 1
+                        ? styles.starOn
+                        : card.skills > index
+                          ? styles.halfStar
+                          : undefined
+                    }
                   >
                     ★
+                    {card.skills === index + 0.5 ? (
+                      <span className={styles.starOn}>★</span>
+                    ) : null}
                   </span>
                 ))}
               </span>

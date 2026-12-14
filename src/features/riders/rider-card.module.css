@@ -437,6 +437,16 @@
   text-shadow: 0 0 8px rgb(232 185 35 / 55%);
 }
 
+.halfStar {
+  position: relative;
+}
+
+.halfStar .starOn {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 50% 0 0);
+}
+
 .portrait {
   position: absolute;
   top: 0;

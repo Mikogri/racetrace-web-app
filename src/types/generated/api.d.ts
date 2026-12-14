@@ -13166,7 +13166,7 @@ export interface components {
             physicality: number;
             /** Format: int32 */
             racecraft: number;
-            /** Format: int32 */
+            /** Format: double */
             skills: number;
             /** Format: int32 */
             speed: number;

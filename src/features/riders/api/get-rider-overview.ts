@@ -39,7 +39,7 @@ const statisticsSchema = z.object({
       technique: z.number().int().min(0).max(100),
       speed: z.number().int().min(0).max(100),
       racecraft: z.number().int().min(0).max(100),
-      skills: z.number().int().min(1).max(5),
+      skills: z.number().min(1).max(5).multipleOf(0.5),
       overall: z.number().int().min(0).max(100).nullish(),
     })
     .nullish(),
