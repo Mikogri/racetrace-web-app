@@ -6,7 +6,12 @@ import { Dialog } from "../../components/overlays/dialog";
 import { joinClassNames } from "../../utils/join-class-names";
 import type { RiderOverview } from "./api/get-rider-overview";
 import type { RiderTitleKind } from "./api/get-rider-titles";
-import { CARD_HEIGHT, CARD_WIDTH, RiderCardFrame } from "./rider-card-frame";
+import {
+  CARD_HEIGHT,
+  CARD_WIDTH,
+  type CrownStyle,
+  RiderCardFrame,
+} from "./rider-card-frame";
 import { RiderCardTopo } from "./rider-card-topo";
 import styles from "./rider-card.module.css";
 
@@ -54,6 +59,7 @@ export function RiderCard({
   name,
   team,
   category,
+  crown,
   photo,
   seed,
   title,
@@ -64,6 +70,8 @@ export function RiderCard({
   name: string;
   team?: string | undefined;
   category?: string | undefined;
+  /** "queen" draws a diadem for women; men and unknown get a king's crown. */
+  crown?: CrownStyle | undefined;
   photo?: string | undefined;
   /** Seeds the background pattern (the rider id), so each rider always gets the same one. */
   seed?: string | undefined;
@@ -110,7 +118,9 @@ export function RiderCard({
           shine={0.55}
           glare={0.5}
           tiltStrength={9}
-          decoration={<RiderCardFrame tier={tier} clipId={clipId} />}
+          decoration={
+            <RiderCardFrame tier={tier} clipId={clipId} crown={crown} />
+          }
         >
           <span className={styles.aura} aria-hidden="true">
             <RiderCardTopo

@@ -116,6 +116,14 @@ function inferGender(
   return "open";
 }
 
+/** Rider gender from an explicit value, falling back to a category such as "elite_women". */
+export function riderGenderOf(
+  gender: unknown,
+  category?: string | null,
+): CategoryGender {
+  return normalizeGender(gender, (category ?? "").replace(/[_-]/g, " "));
+}
+
 function normalizeGender(
   value: unknown,
   ...fallback: string[]

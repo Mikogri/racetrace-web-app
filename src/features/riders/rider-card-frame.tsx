@@ -166,75 +166,151 @@ function Pendant() {
   );
 }
 
-/** Sapphire crest: wings around a cut jewel. */
-function Crest() {
+/** Crown style: a king's crown for men, a queen's diadem for women. */
+export type CrownStyle = "king" | "queen";
+
+/** Sapphire crest: wings around a cut jewel (men) or a pearl-topped teardrop (women). */
+function Crest({ queen }: { queen: boolean }) {
   return (
     <g transform={`translate(${W / 2} 0)`}>
       <Wings span={78} />
-      <path className={styles.framePlate} d="M0 -26 L12 -12 L0 4 L-12 -12 Z" />
-      <path className={styles.frameFill} d="M0 -19 L6 -12 L0 -3 L-6 -12 Z" />
+      {queen ? (
+        <>
+          <path
+            className={styles.framePlate}
+            d="M0 -24 Q11 -12 0 4 Q-11 -12 0 -24 Z"
+          />
+          <path
+            className={styles.frameFill}
+            d="M0 -16 Q5 -9 0 -2 Q-5 -9 0 -16 Z"
+          />
+          <circle className={styles.frameFill} cx={0} cy={-28} r={2.6} />
+        </>
+      ) : (
+        <>
+          <path
+            className={styles.framePlate}
+            d="M0 -26 L12 -12 L0 4 L-12 -12 Z"
+          />
+          <path
+            className={styles.frameFill}
+            d="M0 -19 L6 -12 L0 -3 L-6 -12 Z"
+          />
+        </>
+      )}
     </g>
   );
 }
 
-/** Ruby crest: a five-spike tiara with jewels on the tips, over wings. */
-function Tiara() {
-  const tips: Array<[number, number, number]> = [
-    [-40, -20, 2.2],
-    [-20, -32, 2.6],
-    [0, -46, 3.4],
-    [20, -32, 2.6],
-    [40, -20, 2.2],
+/**
+ * King's crown: a band with spiked points, two arches meeting under an orb and cross, and jewels.
+ * Drawn around (0, 0); callers scale and place it.
+ */
+function KingCrown({ gems }: { gems?: readonly string[] | undefined }) {
+  return (
+    <>
+      <path
+        className={styles.framePlate}
+        d="M-31 8 L-31 0 L-35 -20 L-22 -10 L-14 -24 L-6 -12 L0 -27 L6 -12 L14 -24 L22 -10 L35 -20 L31 0 L31 8 Z"
+      />
+      <path className={styles.frameFill} d="M-31 8 L-31 1 H31 L31 8 Z" />
+      {/* Arches over the cap, meeting under the orb. */}
+      <path d="M-26 -1 Q-24 -30 0 -33 Q24 -30 26 -1" />
+      <path d="M-12 -2 Q-10 -26 0 -33 Q10 -26 12 -2" />
+      <circle className={styles.framePlate} cx={0} cy={-37} r={4} />
+      <path
+        className={styles.frameFill}
+        d="M-1.2 -50 H1.2 V-46.5 H4.5 V-44.2 H1.2 V-41 H-1.2 V-44.2 H-4.5 V-46.5 H-1.2 Z"
+      />
+      <circle className={styles.frameFill} cx={-35} cy={-22} r={2.2} />
+      <circle className={styles.frameFill} cx={-14} cy={-26} r={2} />
+      <circle className={styles.frameFill} cx={14} cy={-26} r={2} />
+      <circle className={styles.frameFill} cx={35} cy={-22} r={2.2} />
+      <path className={styles.frameFill} d="M0 -14 L4 -9 L0 -4 L-4 -9 Z" />
+      <BandGems gems={gems} />
+    </>
+  );
+}
+
+/**
+ * Queen's diadem: a low, curved front with flowing filigree peaks, pearls on the tips and a teardrop
+ * jewel hanging in the middle. Drawn around (0, 0); callers scale and place it.
+ */
+function QueenDiadem({ gems }: { gems?: readonly string[] | undefined }) {
+  const pearls: Array<[number, number, number]> = [
+    [-30, -9, 1.8],
+    [-20, -17, 2.1],
+    [-10, -22, 2.3],
+    [0, -37, 3.2],
+    [10, -22, 2.3],
+    [20, -17, 2.1],
+    [30, -9, 1.8],
   ];
+  return (
+    <>
+      <path
+        className={styles.framePlate}
+        d="M-34 8 Q-33 -4 -27 -7 Q-24 -15 -18 -14 Q-14 -21 -8 -19 Q-4 -24 0 -33 Q4 -24 8 -19 Q14 -21 18 -14 Q24 -15 27 -7 Q33 -4 34 8 Q0 2 -34 8 Z"
+      />
+      {/* Filigree scrolls inside the diadem. */}
+      <path d="M-27 2 Q-24 -9 -16 -8 Q-10 -7 -9 -13 Q-4 -12 0 -24 Q4 -12 9 -13 Q10 -7 16 -8 Q24 -9 27 2" />
+      <path d="M-18 3 Q-14 -3 -8 -2 M18 3 Q14 -3 8 -2" />
+      {pearls.map(([x, y, r]) => (
+        <circle key={x} className={styles.frameFill} cx={x} cy={y} r={r} />
+      ))}
+      <path className={styles.frameFill} d="M0 -16 Q5 -8 0 -2 Q-5 -8 0 -16 Z" />
+      <BandGems gems={gems} />
+    </>
+  );
+}
+
+/** Jewels set into the crown band: rainbow gems for the champion, two small jewels otherwise. */
+function BandGems({ gems }: { gems?: readonly string[] | undefined }) {
+  return gems ? (
+    gems.map((color, index) => (
+      <circle
+        key={color}
+        className={styles.frameGem}
+        style={{ fill: color }}
+        cx={-16 + index * 8}
+        cy={4.6}
+        r={2.1}
+      />
+    ))
+  ) : (
+    <>
+      <circle className={styles.frameFill} cx={-15} cy={4.5} r={1.3} />
+      <circle className={styles.frameFill} cx={15} cy={4.5} r={1.3} />
+    </>
+  );
+}
+
+/** Ruby crest: a king's crown or a queen's diadem over wings. */
+function Tiara({ queen }: { queen: boolean }) {
   return (
     <g transform={`translate(${W / 2} 0)`}>
       <Wings span={110} />
-      <path
-        className={styles.framePlate}
-        d="M-54 6 L-40 -17 L-30 -7 L-20 -29 L-10 -9 L0 -42 L10 -9 L20 -29 L30 -7 L40 -17 L54 6 Q0 -2 -54 6 Z"
-      />
-      <path d="M-44 0 L-38 -9 L-30 -2 L-20 -19 L-11 -3 L0 -30 L11 -3 L20 -19 L30 -2 L38 -9 L44 0" />
-      {tips.map(([x, y, r]) => (
-        <circle key={x} className={styles.frameFill} cx={x} cy={y - 2} r={r} />
-      ))}
-      <path className={styles.frameFill} d="M0 -14 L5 -7 L0 0 L-5 -7 Z" />
+      <g transform="translate(0 -4) scale(1.15)">
+        {queen ? <QueenDiadem /> : <KingCrown />}
+      </g>
     </g>
   );
 }
 
-/** Legend crest: a large jewelled crown over wide wings. */
-function Crown({ rainbow = false }: { rainbow?: boolean }) {
+/** Legend crest: a large jewelled king's crown or queen's diadem over wide wings. */
+function Crown({
+  queen,
+  rainbow = false,
+}: {
+  queen: boolean;
+  rainbow?: boolean;
+}) {
+  const gems = rainbow ? RAINBOW : undefined;
   return (
     <g transform={`translate(${W / 2} 1)`}>
       <Wings span={165} />
       <g transform="translate(0 -12) scale(1.45)">
-        <path
-          className={styles.framePlate}
-          d="M-30 8 L-34 -22 L-17 -9 L0 -34 L17 -9 L34 -22 L30 8 Z"
-        />
-        <path className={styles.frameFill} d="M-30 8 L-31 1 H31 L30 8 Z" />
-        <path d="M-26 -3 L-28 -14 L-15 -4 L0 -24 L15 -4 L28 -14 L26 -3" />
-        <circle className={styles.frameFill} cx={-34} cy={-24.5} r={2.6} />
-        <circle className={styles.frameFill} cx={0} cy={-37} r={3} />
-        <circle className={styles.frameFill} cx={34} cy={-24.5} r={2.6} />
-        <path className={styles.frameFill} d="M0 -12 L4 -7 L0 -2 L-4 -7 Z" />
-        {rainbow ? (
-          RAINBOW.map((color, index) => (
-            <circle
-              key={color}
-              className={styles.frameGem}
-              style={{ fill: color }}
-              cx={-16 + index * 8}
-              cy={4.6}
-              r={2.1}
-            />
-          ))
-        ) : (
-          <>
-            <circle className={styles.frameFill} cx={-15} cy={4.5} r={1.3} />
-            <circle className={styles.frameFill} cx={15} cy={4.5} r={1.3} />
-          </>
-        )}
+        {queen ? <QueenDiadem gems={gems} /> : <KingCrown gems={gems} />}
       </g>
     </g>
   );
@@ -421,7 +497,9 @@ function SideWings() {
  * an engraved inner line, arcs with jewels in the top notches, a jewel on the bottom point and a large
  * crest on the top edge; the crest and the rest grow with the tier:
  * - sapphire: winged jewel crest and flourishes on the sides;
- * - ruby: tiara over wider wings, a second outline, lace along the sides and wings along the bottom edges;
+ * Crests follow `crown`: a king's crown (spikes, arches, orb and cross) for men, a queen's diadem
+ * (curved filigree peaks, pearls, teardrop jewel) for women.
+ * - ruby: crown or diadem over wider wings, a second outline, lace along the sides and wings along the bottom edges;
  * - legend: large crown over the widest wings, an outer halo line, a third engraved line, double
  *   notch arcs, scroll wings and jewels on the sides, wide bottom wings, a bottom flourish and a
  *   teardrop pendant;
@@ -433,10 +511,13 @@ function SideWings() {
 export function RiderCardFrame({
   tier,
   clipId,
+  crown = "king",
 }: {
   tier: Tier;
   clipId: string;
+  crown?: CrownStyle | undefined;
 }) {
+  const queen = crown === "queen";
   const id = useId();
   const metal = `${id}-metal`;
   const glow = `${id}-glow`;
@@ -576,7 +657,13 @@ export function RiderCardFrame({
           <SideRainbow />
         </>
       ) : null}
-      {legend ? <Crown rainbow={champion} /> : ruby ? <Tiara /> : <Crest />}
+      {legend ? (
+        <Crown queen={queen} rainbow={champion} />
+      ) : ruby ? (
+        <Tiara queen={queen} />
+      ) : (
+        <Crest queen={queen} />
+      )}
     </svg>
   );
 }

@@ -15,6 +15,7 @@ import { routes } from "../../config/routes";
 import { useMetricsFilters } from "../../hooks/use-metrics-filters";
 import {
   categoryMatchesGender,
+  riderGenderOf,
   formatCategoryLabel,
   getKnownCategories,
   juniorCategoryForAge,
@@ -308,6 +309,12 @@ export default function RiderRouteLayout() {
               category={
                 formatCategoryLabel(statistics.currentCategory ?? "") ||
                 undefined
+              }
+              crown={
+                riderGenderOf(riderGender, statistics.currentCategory) ===
+                "female"
+                  ? "queen"
+                  : "king"
               }
               photo={riderImage}
             >
