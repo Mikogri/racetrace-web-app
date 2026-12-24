@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DecryptedText } from "../effects/decrypted-text";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import logoMark from "../../assets/logos/racetrace-mark.png";
 import { navigationItems } from "../../config/routes";
@@ -62,11 +63,29 @@ export function MobileNavigation() {
             <Link
               key={item.to}
               to={item.to}
-              className={joinClassNames(styles.link, isActive && styles.active)}
+              className={joinClassNames(
+                styles.link,
+                isActive && styles.active,
+                "featured" in item && styles.featured,
+              )}
               aria-current={isActive ? "page" : undefined}
               onClick={() => setOpen(false)}
             >
-              {item.label}
+              {/* The full menu has room for the full name. */}
+              {"featured" in item ? (
+                <DecryptedText
+                  text={item.title}
+                  animateOn="hover"
+                  repeatEvery={6000}
+                  sequential
+                  speed={85}
+                  maxIterations={12}
+                  characters="ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+                  encryptedClassName={styles.featuredScramble}
+                />
+              ) : (
+                item.label
+              )}
             </Link>
           );
         })}

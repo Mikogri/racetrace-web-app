@@ -1,0 +1,500 @@
+/*
+ * Hall of Fame: a separate room with its own design, independent of the rest of the app.
+ * Backgrounds and photos stay neutral; amber is an accent. Motion follows the visitor (pointer,
+ * scrolling, hover). The hall itself (`gilt/`) brings its own palette, at the end of this file.
+ */
+
+/* The hall shows the place in its own way, so the native scrollbar is hidden. */
+:global(html[data-hof-scrollbar]) {
+  scrollbar-width: none;
+}
+
+:global(html[data-hof-scrollbar])::-webkit-scrollbar {
+  display: none;
+}
+
+.hall {
+  --hof-display: "Bodoni Moda", "Didot", Georgia, serif;
+  --hof-serif: "Cormorant Garamond", Georgia, serif;
+  --hof-sans: var(--font-family-sans, Inter, system-ui, sans-serif);
+  --hof-mono: var(--font-family-mono);
+  --hof-ease: cubic-bezier(0.16, 0.84, 0.24, 1);
+  --hof-mx: 50vw;
+  --hof-my: 40vh;
+
+  --hof-bg: #171716;
+  --hof-bg-deep: #0e0e0d;
+  --hof-text: #ece9e2;
+  --hof-muted: rgb(236 233 226 / 56%);
+  --hof-line: rgb(236 233 226 / 11%);
+  --hof-accent: #e2a63f;
+
+  position: relative;
+  isolation: isolate;
+  min-height: calc(100svh - var(--layout-menu-height));
+  overflow-x: clip;
+  color: var(--hof-text);
+  font-family: var(--hof-sans);
+}
+
+/* ---------- Background: walls, light shafts, a dot grid lit by the pointer ---------- */
+
+.hall::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  background: radial-gradient(
+      ellipse 90% 70% at 50% 30%,
+      var(--hof-bg) 0%,
+      var(--hof-bg-deep) 100%
+    )
+    var(--hof-bg-deep);
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.shafts {
+  position: absolute;
+  inset: -40% -20%;
+  background: repeating-linear-gradient(
+    115deg,
+    transparent 0 9vw,
+    var(--hof-shaft, rgb(255 255 255 / 4.5%)) 9vw 15vw,
+    transparent 15vw 26vw
+  );
+  filter: blur(28px);
+}
+
+.dots,
+.pointerLight {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    circle,
+    var(--hof-dot, rgb(255 255 255 / 55%)) 1px,
+    transparent 1.4px
+  );
+  background-size: 26px 26px;
+}
+
+.dots {
+  opacity: 0.08;
+}
+
+/* Under the pointer the grid lights up, like a torch passing over a wall. */
+.pointerLight {
+  opacity: 0.5;
+  mask-image: radial-gradient(
+    circle 240px at var(--hof-mx) var(--hof-my),
+    #000 0%,
+    transparent 100%
+  );
+}
+
+.grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@supports (animation-timeline: scroll()) {
+  .shafts {
+    animation: shaftDrift linear both;
+    animation-timeline: scroll(root);
+  }
+
+  @keyframes shaftDrift {
+    to {
+      transform: translate3d(-12vw, -30vh, 0);
+    }
+  }
+}
+
+/* ---------- Side rails ---------- */
+
+.railLeft {
+  position: fixed;
+  top: calc(var(--layout-menu-height) + 24px);
+  bottom: 24px;
+  left: 18px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-items: center;
+  width: 24px;
+  pointer-events: none;
+}
+
+.railText {
+  color: var(--hof-muted);
+  font-family: var(--hof-mono);
+  font-size: 10px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+/* Ticks scroll past like an elevation scale on a downhill profile. */
+.ruler {
+  flex: 1;
+  width: 10px;
+  background-image:
+    repeating-linear-gradient(
+      180deg,
+      var(--hof-line) 0 1px,
+      transparent 1px 12px
+    ),
+    repeating-linear-gradient(
+      180deg,
+      var(--hof-muted) 0 1px,
+      transparent 1px 60px
+    );
+  background-size:
+    6px 100%,
+    10px 100%;
+  background-repeat: repeat-y;
+  background-position:
+    right calc(var(--hof-progress, 0) * -720px),
+    right calc(var(--hof-progress, 0) * -720px);
+}
+
+.railCounter {
+  color: var(--hof-accent);
+  font-family: var(--hof-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+
+/* ---------- Entrance: the folding gate ---------- */
+/*
+ * 0.00–0.95s  on black, the title's letters sharpen out of a blur one after another
+ * 1.05–1.35s  the title fades while a thin line is drawn across the middle (1.05–1.50s)
+ * 1.50–2.35s  once the line is whole, the dark opens along it like an eyelid, top and bottom
+ *             halves apart, and the line dissolves as it opens (1.50–1.85s)
+ * 2.35–2.50s  the overlay goes once the halves are off the screen
+ * Neutral colours of the theme with a hint of its accent on the line; no flashes.
+ */
+
+.entrance {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--component-z-navigation) + 10);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  animation: entranceOut 0.15s ease 2.35s forwards;
+}
+
+.lid {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 50.5%;
+  background: var(--hof-bg-deep);
+  animation: 0.85s cubic-bezier(0.76, 0, 0.24, 1) 1.5s forwards;
+}
+
+.lidTop {
+  top: 0;
+  animation-name: lidUp;
+}
+
+.lidBottom {
+  bottom: 0;
+  animation-name: lidDown;
+}
+
+@keyframes lidUp {
+  to {
+    transform: translateY(-101%);
+  }
+}
+
+@keyframes lidDown {
+  to {
+    transform: translateY(101%);
+  }
+}
+
+.entranceLine {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--hof-accent) 70%, var(--hof-text)) 50%,
+    transparent
+  );
+  transform: scaleX(0);
+  animation:
+    lineDraw 0.45s cubic-bezier(0.65, 0, 0.35, 1) 1.05s forwards,
+    lineOut 0.35s ease 1.5s forwards;
+}
+
+@keyframes lineDraw {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes lineOut {
+  to {
+    opacity: 0;
+  }
+}
+
+.entranceWord {
+  position: relative;
+  display: flex;
+  color: var(--hof-text);
+  font-family: var(--hof-display);
+  font-size: clamp(30px, 4.4vw, 68px);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  animation: wordOut 0.3s ease 1.05s forwards;
+}
+
+.entranceWord > span {
+  opacity: 0;
+  filter: blur(12px);
+  animation: letterIn 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  animation-delay: calc(var(--i) * 0.035s);
+}
+
+@keyframes letterIn {
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes wordOut {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes entranceOut {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* ---------- Room ---------- */
+
+.room {
+  width: min(100%, 1400px);
+  margin-inline: auto;
+  padding: 0 clamp(56px, 7vw, 120px) 120px;
+}
+
+.page {
+  position: relative;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--hof-accent);
+  font-family: var(--hof-mono);
+  font-size: 11px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+/* ---------- Plaques ---------- */
+
+.plaqueMeta {
+  margin: 0;
+  color: var(--hof-accent);
+  font-family: var(--hof-mono);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.plaqueHonours {
+  margin: 0;
+  color: var(--hof-text);
+  font-family: var(--hof-serif);
+  font-size: 22px;
+  font-style: italic;
+}
+
+.plaqueText {
+  margin: 0;
+  color: var(--hof-muted);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.plaqueActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  margin-top: 8px;
+}
+
+.plaqueActions a,
+.backLink {
+  position: relative;
+  color: var(--hof-text);
+  font-family: var(--hof-mono);
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.plaqueActions a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 1px;
+  background: var(--hof-accent);
+  transform: scaleX(0.3);
+  transform-origin: left;
+  transition: transform 0.6s var(--hof-ease);
+}
+
+.plaqueActions a:hover::after,
+.plaqueActions a:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* ---------- Exhibit ---------- */
+
+.exhibit {
+  display: grid;
+  gap: 48px;
+  padding-top: 56px;
+}
+
+.backLink {
+  justify-self: start;
+  display: inline-flex;
+  gap: 12px;
+}
+
+.exhibitBody {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(32px, 6vw, 88px);
+  align-items: center;
+}
+
+.exhibitFrame {
+  margin: 0;
+  overflow: hidden;
+  border-radius: 999px 999px 0 0;
+  box-shadow: 0 40px 90px -30px rgb(0 0 0 / 90%);
+}
+
+.exhibitFrame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.exhibitCopy {
+  display: grid;
+  gap: 14px;
+  max-width: 560px;
+}
+
+.heroRule {
+  display: block;
+  width: 120px;
+  height: 1px;
+  margin: 10px 0;
+  background: var(--hof-accent);
+}
+
+.exhibitTitle {
+  margin: 0;
+  color: var(--hof-text);
+  font-family: var(--hof-display);
+  font-size: clamp(48px, 6vw, 84px);
+  font-weight: 400;
+  line-height: 0.95;
+}
+
+.exhibitNote {
+  margin: 12px 0 0;
+  color: var(--hof-muted);
+  font-family: var(--hof-serif);
+  font-size: 18px;
+  font-style: italic;
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 860px) {
+  .room {
+    padding-inline: 20px;
+  }
+
+  .railLeft {
+    display: none;
+  }
+
+  .exhibitBody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .entrance {
+    display: none;
+  }
+
+  .shafts {
+    animation: none;
+  }
+}
+
+/* ---------- The hall (`gilt/`): its own palette, edge to edge, without the room's walls ---------- */
+
+.hall[data-gilt] {
+  --hof-bg: #0a0908;
+  --hof-bg-deep: #0a0908;
+  --hof-text: #ece9e4;
+  --hof-muted: rgb(236 233 228 / 64%);
+  --hof-line: rgb(236 233 228 / 13%);
+  --hof-accent: #d9a441;
+}
+
+.hall[data-gilt] .room {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+}
+
+.hall[data-gilt] :is(.backdrop, .railLeft) {
+  display: none;
+}
+
+.giltLoading {
+  min-height: 100svh;
+}

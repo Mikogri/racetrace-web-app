@@ -17,6 +17,12 @@ import ComparePage from "../features/compare/compare-page";
 import FantasyPage from "../features/fantasy/fantasy-page";
 import AboutPage from "../features/project-info/about-page";
 import PrivacyPolicyPage from "../features/project-info/privacy-policy-page";
+import HallOfFameLayout from "../features/hall-of-fame/hall-of-fame-layout";
+import HallOfFamePage from "../features/hall-of-fame/hall-of-fame-page";
+import {
+  InducteeExhibitPage,
+  RunExhibitPage,
+} from "../features/hall-of-fame/hall-of-fame-exhibit-page";
 import RoundDetailsPage from "../features/rounds/round-details-page";
 import RiderRouteLayout from "../features/riders/rider-route-layout";
 import RiderDetailsPage from "../features/riders/rider-details-page";
@@ -88,6 +94,28 @@ export const router = createBrowserRouter([
         path: "about",
         element: <AboutPage />,
         errorElement: routeErrorElement,
+      },
+      {
+        path: "hall-of-fame",
+        element: <HallOfFameLayout />,
+        errorElement: routeErrorElement,
+        children: [
+          {
+            index: true,
+            element: <HallOfFamePage />,
+            errorElement: routeErrorElement,
+          },
+          {
+            path: "inductees/:slug",
+            element: <InducteeExhibitPage />,
+            errorElement: routeErrorElement,
+          },
+          {
+            path: "runs/:slug",
+            element: <RunExhibitPage />,
+            errorElement: routeErrorElement,
+          },
+        ],
       },
       {
         path: "privacy-policy",

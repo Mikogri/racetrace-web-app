@@ -77,3 +77,20 @@
     display: none;
   }
 }
+
+/* Featured item (Hall of Fame): gold lettering that decrypts on hover (React Bits Decrypted Text). */
+.featured {
+  color: #d8b66c;
+  font-weight: var(--font-weight-semibold, 600);
+}
+
+.featured:hover,
+.featured:focus-visible,
+.featured[aria-current="page"] {
+  color: #f0d28f;
+}
+
+/* Letters still scrambling: a dimmer gold. */
+.featuredScramble {
+  color: #8c7444;
+}

@@ -8,6 +8,11 @@ export const routes = {
   compare: "/compare",
   fantasy: "/fantasy",
   about: "/about",
+  hallOfFame: "/hall-of-fame",
+  hallOfFameInductee: (slug: string) =>
+    `/hall-of-fame/inductees/${encodeURIComponent(slug)}`,
+  hallOfFameRun: (slug: string) =>
+    `/hall-of-fame/runs/${encodeURIComponent(slug)}`,
   privacyPolicy: "/privacy-policy",
   liveResults: (
     sessionKey: string,
@@ -36,6 +41,13 @@ export const navigationItems = [
   { label: "Ranking", to: routes.ranking },
   { label: "Live", to: routes.live },
   { label: "Compare", to: routes.compare },
+  // Featured items get the gold treatment in the navigation.
+  {
+    label: "HOF",
+    title: "Hall of Fame",
+    to: routes.hallOfFame,
+    featured: true,
+  },
   { label: "Fantasy", to: routes.fantasy },
   { label: "About", to: routes.about },
 ] as const;

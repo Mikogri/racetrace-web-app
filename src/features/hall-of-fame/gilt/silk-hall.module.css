@@ -1,0 +1,346 @@
+.hall {
+  font-family: var(--hof-serif);
+  font-size: 22px;
+}
+
+/* --p: how far the scene is scrolled, 0-1. */
+.stage {
+  --p: 0;
+
+  position: sticky;
+  top: var(--layout-menu-height);
+  height: var(--g-stage);
+  overflow: hidden;
+}
+
+/* Silk letters: a fold of light runs across them as the page scrolls. */
+.stay {
+  background: linear-gradient(
+      100deg,
+      #ece9e4 38%,
+      #b98a3c 46%,
+      #f8dfa3 50%,
+      #6b4718 55%,
+      #ece9e4 64%
+    )
+    calc(62% - var(--p) * 62%) 0 / 320% 100%;
+  background-clip: text;
+  color: transparent;
+}
+
+.visit {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.niche {
+  position: sticky;
+  top: var(--layout-menu-height);
+  display: grid;
+  height: var(--g-stage);
+  overflow: hidden;
+  place-items: center;
+}
+
+.arch {
+  position: relative;
+  width: min(76%, 600px);
+  height: 88%;
+  overflow: hidden;
+  border-radius: 999px 999px 0 0;
+  background: var(--g-ground);
+}
+
+.arch img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.92);
+  opacity: 0;
+  transform: scale(1.08);
+  transition:
+    opacity 0.7s ease,
+    transform 1.6s var(--hof-ease);
+}
+
+.arch img[data-active] {
+  opacity: 1;
+  transform: none;
+}
+
+.chapters {
+  position: relative;
+  padding: 0 var(--g-gutter);
+}
+
+.chapter {
+  display: grid;
+  gap: 16px;
+  align-content: center;
+  justify-items: start;
+  min-height: var(--g-stage);
+  scroll-margin-top: var(--layout-menu-height);
+  opacity: 0.42;
+  transition: opacity 0.6s ease;
+}
+
+.chapter[data-active],
+.chapter:focus-within {
+  opacity: 1;
+}
+
+.chapter h2 {
+  font-size: clamp(48px, 6.2vw, 112px);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+}
+
+.chapter .note {
+  font-size: 24px;
+  font-style: italic;
+}
+
+.chapter p {
+  max-width: 38ch;
+}
+
+.chapter dl {
+  margin-block: 14px;
+}
+
+.chapter dd {
+  font-size: clamp(60px, 7vw, 124px);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+}
+
+.runs {
+  position: sticky;
+  top: var(--layout-menu-height);
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 72px);
+  align-items: center;
+  height: var(--g-stage);
+  padding-right: var(--g-gutter);
+  overflow: hidden;
+}
+
+.carousel {
+  height: 100%;
+}
+
+.runSide {
+  display: grid;
+  gap: 28px;
+}
+
+.runSide h2 {
+  font-size: clamp(48px, 6.2vw, 112px);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+}
+
+.runIndex {
+  flex-direction: column;
+}
+
+.runIndex li {
+  border-top: 1px solid var(--g-line);
+}
+
+.runIndex button {
+  width: 100%;
+  padding: 7px 0;
+}
+
+.runIndex button[aria-current] {
+  box-shadow: inset 0 1px 0 var(--g-gold);
+}
+
+/* The texts share one cell; --d is their place along the scroll (`useScrollSteps`). */
+.runTexts {
+  display: grid;
+}
+
+.runTexts article {
+  --away: max(var(--d), -1 * var(--d));
+
+  display: grid;
+  grid-area: 1 / 1;
+  gap: 10px;
+  align-content: start;
+  justify-items: start;
+  font-size: 20px;
+  opacity: calc(1.05 - 2.6 * var(--away));
+  transform: translateY(calc(var(--d) * -50px));
+}
+
+.runTexts dd {
+  font-weight: 300;
+}
+
+.runTexts .note {
+  font-style: italic;
+}
+
+.closing {
+  --size: min(17.6vw, 42svh);
+  /* Top of the first line, as a share of the stage. */
+  --first: 0.2;
+
+  height: calc(var(--g-stage) * 2.2);
+}
+
+.fall,
+.stay {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  font-size: var(--size);
+  font-weight: 300;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.fall {
+  top: calc(var(--first) * 100%);
+}
+
+.fall span[aria-hidden] {
+  --drop: clamp(0, var(--p) * 2.6 - var(--wait) * 0.9 - 0.1, 1);
+
+  display: inline-block;
+  opacity: calc(1.6 - var(--drop) * 1.6);
+  transform: translateY(calc(var(--drop) * var(--drop) * 95svh))
+    rotate(calc(var(--drop) * var(--lean)));
+}
+
+.spoken {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+/* Waits small right under the records, then takes the place they leave. */
+.stay {
+  --grow: clamp(0, var(--p) * 2.2 - 0.8, 1);
+
+  top: 28%;
+  padding-bottom: 0.2em;
+  transform: translateY(
+      calc(
+        (1 - var(--grow)) *
+          ((var(--first) - 0.28) * var(--g-stage) + var(--size) * 0.62)
+      )
+    )
+    scale(calc(0.42 + var(--grow) * 0.58));
+}
+
+.hall .everyone {
+  position: absolute;
+  right: var(--g-gutter);
+  bottom: 9%;
+  left: var(--g-gutter);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 36px;
+  justify-content: center;
+  max-width: 1180px;
+  margin-inline: auto;
+  font-size: 24px;
+  opacity: clamp(0, var(--p) * 4 - 2.6, 1);
+}
+
+.everyone:focus-within {
+  opacity: 1;
+}
+
+.everyone a {
+  color: var(--g-muted);
+  transition: color 0.2s ease;
+}
+
+.everyone a:hover {
+  color: var(--g-gold);
+}
+
+@media (max-width: 800px) {
+  .hall {
+    font-size: 20px;
+  }
+
+  .visit {
+    grid-template-columns: 1fr;
+  }
+
+  .niche {
+    z-index: 1;
+    height: 42svh;
+    background: var(--g-ground);
+  }
+
+  .arch {
+    width: 46%;
+    height: 86%;
+    align-self: end;
+  }
+
+  .chapter {
+    gap: 10px;
+    min-height: calc(var(--g-stage) - 42svh);
+    font-size: 18px;
+    /* Below the arch, which stays at the top. */
+    scroll-margin-top: calc(var(--layout-menu-height) + 42svh);
+  }
+
+  .runs {
+    grid-template-rows: 40% auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+    padding-right: 0;
+  }
+
+  .runSide {
+    gap: 14px;
+    padding-inline: var(--g-gutter);
+  }
+
+  .runSide > nav {
+    display: none;
+  }
+
+  .runTexts article {
+    font-size: 18px;
+  }
+
+  .closing {
+    --first: 0.32;
+  }
+
+  .everyone {
+    gap: 4px 20px;
+    font-size: 19px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arch img,
+  .chapter {
+    transition: none;
+  }
+
+  .runTexts article,
+  .fall span[aria-hidden] {
+    transform: none;
+  }
+}

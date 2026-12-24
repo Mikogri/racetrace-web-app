@@ -1,4 +1,5 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
+import { DecryptedText } from "../effects/decrypted-text";
 import logoMark from "../../assets/logos/racetrace-mark.png";
 import { navigationItems } from "../../config/routes";
 import { joinClassNames } from "../../utils/join-class-names";
@@ -37,13 +38,29 @@ export function TopNavigation() {
               <Link
                 key={item.to}
                 to={item.to}
+                aria-label={"title" in item ? item.title : undefined}
+                title={"title" in item ? item.title : undefined}
                 aria-current={isActive ? "page" : undefined}
                 className={joinClassNames(
                   styles.link,
                   isActive && styles.active,
+                  "featured" in item && styles.featured,
                 )}
               >
-                {item.label}
+                {"featured" in item ? (
+                  <DecryptedText
+                    text={item.label}
+                    animateOn="hover"
+                    repeatEvery={6000}
+                    sequential
+                    speed={85}
+                    maxIterations={12}
+                    characters="ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+                    encryptedClassName={styles.featuredScramble}
+                  />
+                ) : (
+                  item.label
+                )}
               </Link>
             );
           })}

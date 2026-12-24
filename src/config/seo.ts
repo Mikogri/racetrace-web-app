@@ -46,6 +46,11 @@ export const pageMeta = {
     description:
       "Methodology for Race Trace MTB’s downhill metrics: what Pace, Consistency, Rating and Confidence measure, and how to interpret recorded race performance.",
   },
+  hallOfFame: {
+    title: "Hall of Fame | Race Trace MTB",
+    description:
+      "The riders and runs that shaped downhill mountain biking: Race Trace MTB's Hall of Fame of legendary racers and unforgettable World Cup and World Championship runs.",
+  },
   privacyPolicy: {
     title: "Privacy Policy | Race Trace MTB",
     description:

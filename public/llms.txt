@@ -18,6 +18,7 @@ When reporting a Rating, include the category and selected filters, and include 
 
 ## Pages
 
+- [Hall of Fame: legendary downhill riders and runs](https://racetracemtb.com/hall-of-fame)
 - [About and metric methodology](https://racetracemtb.com/about)
 - [Rider ranking](https://racetracemtb.com/ranking)
 - [Official race results as presented by Race Trace MTB](https://racetracemtb.com/results)
