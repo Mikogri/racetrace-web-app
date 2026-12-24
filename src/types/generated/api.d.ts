@@ -10104,6 +10104,137 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/rounds/track-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TrackHistoryResponseDto"];
+                        "text/json": components["schemas"]["TrackHistoryResponseDto"];
+                        "text/plain": components["schemas"]["TrackHistoryResponseDto"];
+                    };
+                };
+                /** @description Invalid query, payload or model binding. Framework validation uses Problem Details; domain validation uses the API error envelope. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        } | {
+                            detail?: null | string;
+                            errors?: {
+                                [key: string]: string[];
+                            };
+                            instance?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            title?: null | string;
+                            type?: null | string;
+                        };
+                    };
+                };
+                /** @description API access, database or upstream error. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description API access, database or upstream error. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Requested resource unavailable, conflicting operation or invalid imported data. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description API access, database or upstream error. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description API access, database or upstream error. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/rounds/{roundId}": {
         parameters: {
             query?: never;
@@ -12862,6 +12993,8 @@ export interface components {
         CompareSectorGapSummaryDto: {
             /** Format: double */
             averageGap: null | number;
+            /** @default false */
+            isFinishSector: boolean;
             /** Format: int32 */
             samplesCount: number;
             /** Format: int32 */
@@ -13307,6 +13440,8 @@ export interface components {
             name: string;
             /** Format: double */
             points: number;
+            /** Format: double */
+            rating: null | number;
             /** Format: int64 */
             riderId: number;
             /** Format: int64 */
@@ -14246,6 +14381,10 @@ export interface components {
             /** Format: date */
             validTo: null | string;
         };
+        TrackEditionDto: {
+            final: null | components["schemas"]["SessionResultsResponseDto"];
+            round: components["schemas"]["RoundListItemDto"];
+        };
         TrackFilterOptionDto: {
             /** Format: double */
             avgSlope: null | number;
@@ -14279,6 +14418,9 @@ export interface components {
             scoreSpread: number;
             /** Format: int32 */
             sectorIndex: number;
+        };
+        TrackHistoryResponseDto: {
+            items: components["schemas"]["TrackEditionDto"][];
         };
         UciMtbWorldSeriesSupplementResponse: {
             /** Format: int32 */
