@@ -80,6 +80,37 @@
   --accent-rgb: 183 123 255;
 }
 
+/* Current World Cup overall champion: the violet card in gold, with a violet sash trimmed in gold
+   across the chest, as the World Cup title on Season Analytics. */
+.card.cup {
+  --accent: #8d5ad6;
+  --accent-light: #e6d6ff;
+  --accent-deep: #2a1046;
+  --accent-rgb: 141 90 214;
+  --frame-light: #fff1b8;
+  --frame: #d4a017;
+  --frame-deep: #6e4c0c;
+}
+
+.cup .overallValue {
+  background: linear-gradient(180deg, #fff1b8 0%, #e3b23c 50%, #8a6410 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 0 10px rgb(246 215 126 / 45%));
+}
+
+.cup .overallLabel {
+  color: #f6d77e;
+}
+
+.cup .frameBand {
+  stroke-width: 3;
+}
+
+.bgCupBand {
+  stroke: #7440bd;
+}
+
 /* Current world champion: white marble, gold and the UCI rainbow, with dark ink for legibility. */
 .card.champion {
   --accent: #c99a2e;

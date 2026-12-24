@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://racetracemtb.com/</loc></url>
+  <url><loc>https://racetracemtb.com/beyond</loc></url>
+  <url><loc>https://racetracemtb.com/beyond/downhill-world-cup-explained</loc></url>
+  <url><loc>https://racetracemtb.com/beyond/does-rider-weight-make-you-faster</loc></url>
+  <url><loc>https://racetracemtb.com/beyond/suspension-setup-explained</loc></url>
+  <url><loc>https://racetracemtb.com/beyond/high-pivot-explained</loc></url>
   <url><loc>https://racetracemtb.com/ranking</loc></url>
   <url><loc>https://racetracemtb.com/results</loc></url>
   <url><loc>https://racetracemtb.com/live</loc></url>
-  <url><loc>https://racetracemtb.com/compare</loc></url>
+  <url><loc>https://racetracemtb.com/analytics/compare</loc></url>
+  <url><loc>https://racetracemtb.com/analytics</loc></url>
+  <url><loc>https://racetracemtb.com/analytics/next-round</loc></url>
   <url><loc>https://racetracemtb.com/fantasy</loc></url>
   <url><loc>https://racetracemtb.com/hall-of-fame</loc></url>
   <url><loc>https://racetracemtb.com/about</loc></url>

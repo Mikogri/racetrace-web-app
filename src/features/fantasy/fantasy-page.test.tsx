@@ -365,9 +365,9 @@ describe("Fantasy contracts and presentation", () => {
     expect(fantasyValue(rider({ price: 0 }))).toBeNull();
     expect(fantasyValue(rider())).toBe(125);
   });
-  it("places Fantasy before About and preserves the source menu through rider details", () => {
+  it("places Fantasy after Live and preserves the source menu through rider details", () => {
     const names = navigationItems.map((item) => item.label);
-    expect(names.indexOf("Fantasy")).toBe(names.indexOf("About") - 1);
+    expect(names.indexOf("Fantasy")).toBe(names.indexOf("Live") + 1);
     expect(riderPathForLocation("/fantasy", "101")).toBe("/fantasy/riders/101");
     expect(
       isNavigationSectionActive("/fantasy/riders/101/tracks", "/fantasy"),

@@ -54,7 +54,7 @@ export const aboutSections = [
       "Speed is raw pace on the bike: how fast a rider can go flat out. Technique covers line choice and handling on steep, rough, and technical terrain. Composure is calmness under pressure: staying clean in a final, after a mistake, or as the last rider down. Racecraft is race intelligence: reading the track, choosing when to push, and managing a weekend from practice to the final.",
       "Aggression is how hard the rider attacks the track and how much risk they take. Physicality is strength and endurance: holding a fast pace to the bottom and absorbing big hits. All six ratings use a 0–100 scale.",
       "The tier depends on Overall. Blue sapphire cards are below 90, red ruby cards cover 90 to 94, and violet legend cards start at 95. Higher tiers get richer frames, and the background becomes more spectacular as Overall rises. Each rider’s background pattern is unique and stays the same on every visit.",
-      "The current world champion gets a special white-gold marble card with the UCI rainbow, whatever their Overall. The current champion is the winner of the final at the most recent World Championships in the rider’s category.",
+      "The current world champion gets a special white-gold marble card with the UCI rainbow, whatever their Overall. The current champion is the winner of the final at the most recent World Championships in the rider’s category. The current World Cup overall winner gets a gold-violet card: the violet card with a gold frame and a violet sash trimmed in gold. It goes to the winner of the latest completed World Cup in the rider’s category; the world champion’s card comes first if a rider holds both titles.",
     ],
   },
   {

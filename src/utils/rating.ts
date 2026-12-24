@@ -9,3 +9,12 @@ export function getRatingTone(value: number): RatingTone {
   if (displayedValue >= 50) return "medium";
   return "low";
 }
+
+/** The colour each rating tone has in the ranking (`RatingValue`), for charts that mark a rating. */
+export const ratingToneColors: Record<RatingTone, string> = {
+  top: "var(--color-rating-performance-top)",
+  veryHigh: "var(--color-rating-performance-high)",
+  high: "var(--color-rating-high)",
+  medium: "var(--color-rating-medium)",
+  low: "var(--color-rating-low)",
+};

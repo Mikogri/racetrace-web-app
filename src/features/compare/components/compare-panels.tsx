@@ -290,12 +290,22 @@ export function CompareSectorTable({ data }: { data: CompareData }) {
   const sectorIndexes = [
     ...new Set(
       data.riders.flatMap((rider) =>
-        rider.averageSectorGapsToBestSelected
+        rider.sectorGapSummary
           .filter((sector) => !sector.isFinishSector)
           .map((sector) => sector.sectorIndex),
       ),
     ),
   ].sort((left, right) => left - right);
+  // The API ends each rider's summary with the finish sector (final split to the line), averaged
+  // over every track; it is numbered after the others.
+  const finishSector = (sectorIndexes.at(-1) ?? 0) + 1;
+  const sectorCell = (gap: number | null) => (
+    <span
+      className={`${styles.sector} ${gap !== null && gap <= 0 ? styles.sectorBest : styles.sectorLoss}`}
+    >
+      {comparisonGap(gap)}
+    </span>
+  );
 
   return (
     <div className={styles.tablePanel}>
@@ -307,46 +317,38 @@ export function CompareSectorTable({ data }: { data: CompareData }) {
             {sectorIndexes.map((sector) => (
               <th key={sector}>S{sector}</th>
             ))}
-            <th>Gap</th>
+            <th>S{finishSector}</th>
           </tr>
         </DataTableHeader>
         <tbody>
-          {data.riders.map((rider, riderIndex) => (
+          {data.riders.map((rider) => (
             <DataTableRow key={rider.riderId}>
               <td>
                 <RiderName rider={rider} />
               </td>
-              {sectorIndexes.map((sector) => {
-                const gap =
-                  rider.sectorGapSummary.find(
-                    (entry) => entry.sectorIndex === sector,
-                  )?.averageGap ?? null;
-                return (
-                  <td key={sector}>
-                    <span
-                      className={`${styles.sector} ${gap !== null && gap <= 0 ? styles.sectorBest : styles.sectorLoss}`}
-                    >
-                      {comparisonGap(gap)}
-                    </span>
-                  </td>
-                );
-              })}
-              <td
-                className={comparisonClass(
-                  rider.averageFinishGapToBestSelected,
-                  data.riders[1 - riderIndex]?.averageFinishGapToBestSelected ??
-                    null,
-                  false,
+              {sectorIndexes.map((sector) => (
+                <td key={sector}>
+                  {sectorCell(
+                    rider.sectorGapSummary.find(
+                      (entry) =>
+                        !entry.isFinishSector && entry.sectorIndex === sector,
+                    )?.averageGap ?? null,
+                  )}
+                </td>
+              ))}
+              <td>
+                {sectorCell(
+                  rider.sectorGapSummary.find((entry) => entry.isFinishSector)
+                    ?.averageGap ?? null,
                 )}
-              >
-                {comparisonGap(rider.averageFinishGapToBestSelected)}
               </td>
             </DataTableRow>
           ))}
         </tbody>
       </DataTable>
       <p className={styles.note}>
-        Average loss in each sector and at the finish.
+        Average time lost to the faster rider in each sector, S{finishSector}{" "}
+        ending at the finish line.
       </p>
     </div>
   );
@@ -422,27 +424,31 @@ export function CompareStatisticsTable({ data }: { data: CompareData }) {
   );
 }
 
-export function CompareHistoryCharts({ data }: { data: CompareData }) {
+export function ComparePointsHistory({ data }: { data: CompareData }) {
   const { pathname } = useLocation();
   return (
-    <div className={styles.historyGrid}>
-      <PositionChart
-        title="// Points"
-        compact
-        scale="points"
-        className={styles.historyChart}
-        series={pointsSeries(data, pathname)}
-        showArea={false}
-      />
-      <PositionChart
-        title="// Rating"
-        compact
-        scale="rating"
-        className={styles.historyChart}
-        series={ratingSeries(data, pathname)}
-        showArea={false}
-      />
-    </div>
+    <PositionChart
+      title="// Points"
+      compact
+      scale="points"
+      className={styles.historyChart}
+      series={pointsSeries(data, pathname)}
+      showArea={false}
+    />
+  );
+}
+
+export function CompareRatingHistory({ data }: { data: CompareData }) {
+  const { pathname } = useLocation();
+  return (
+    <PositionChart
+      title="// Rating"
+      compact
+      scale="rating"
+      className={styles.historyChart}
+      series={ratingSeries(data, pathname)}
+      showArea={false}
+    />
   );
 }
 

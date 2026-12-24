@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { defineConfig, loadEnv } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
 const apiUserSecretsId = "racetrace-api-2026";
@@ -32,6 +32,23 @@ function readDotnetApiSecret() {
   return undefined;
 }
 
+/** Publishes `llms.txt` from the repository root at `/llms.txt`, so there is one copy of it. */
+function llmsTxt(): Plugin {
+  const read = () => readFileSync(new URL("llms.txt", import.meta.url), "utf8");
+  return {
+    name: "llms-txt",
+    configureServer(server) {
+      server.middlewares.use("/llms.txt", (_request, response) => {
+        response.setHeader("Content-Type", "text/plain; charset=utf-8");
+        response.end(read());
+      });
+    },
+    generateBundle() {
+      this.emitFile({ type: "asset", fileName: "llms.txt", source: read() });
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const serverEnv = loadEnv(mode, process.cwd(), "");
   const apiProxyTarget = serverEnv.API_PROXY_TARGET || "http://127.0.0.1:5017";
@@ -44,7 +61,7 @@ export default defineConfig(({ mode }) => {
     "dev-read-secret";
 
   return {
-    plugins: [react()],
+    plugins: [react(), llmsTxt()],
     server: {
       proxy: {
         "/api": {

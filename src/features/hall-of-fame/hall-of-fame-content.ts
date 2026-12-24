@@ -5,7 +5,7 @@ import geeAtherton from "../../assets/hall-of-fame/riders/gee-atherton.webp";
 import barel from "../../assets/hall-of-fame/riders/fabien-barel.webp";
 import smith from "../../assets/hall-of-fame/riders/stevie-smith.webp";
 import rachelAtherton from "../../assets/hall-of-fame/riders/rachel-atherton.webp";
-import moseley from "../../assets/hall-of-fame/riders/tracy-moseley.webp";
+import chausson from "../../assets/hall-of-fame/riders/anne-caroline-chausson.webp";
 import hartChampery from "../../assets/hall-of-fame/runs/danny-hart-champery-2011.webp";
 import pierronLesGets from "../../assets/hall-of-fame/runs/amaury-pierron-les-gets-2024.webp";
 import goldstoneChampery from "../../assets/hall-of-fame/runs/jackson-goldstone-champery-2025.webp";
@@ -18,7 +18,6 @@ import geeAtherton480 from "../../assets/hall-of-fame/riders/gee-atherton-480.we
 import barel480 from "../../assets/hall-of-fame/riders/fabien-barel-480.webp";
 import smith480 from "../../assets/hall-of-fame/riders/stevie-smith-480.webp";
 import rachelAtherton480 from "../../assets/hall-of-fame/riders/rachel-atherton-480.webp";
-import moseley480 from "../../assets/hall-of-fame/riders/tracy-moseley-480.webp";
 import hartChampery200 from "../../assets/hall-of-fame/runs/danny-hart-champery-2011-200.webp";
 import hartChampery400 from "../../assets/hall-of-fame/runs/danny-hart-champery-2011-400.webp";
 import pierronLesGets200 from "../../assets/hall-of-fame/runs/amaury-pierron-les-gets-2024-200.webp";
@@ -51,6 +50,10 @@ export type HallOfFameInductee = {
   image: string;
   /** `srcSet` with smaller copies: shrinking the full file in the browser leaves it jagged. */
   imageSet: string;
+  /** What a tighter frame keeps of the photo, as `object-position`. */
+  focus: string;
+  /** Author and licence of the photo, where the licence asks for them. */
+  credit?: { text: string; url: string };
   summary: string;
 };
 
@@ -74,7 +77,8 @@ export const hallOfFameInductees: readonly HallOfFameInductee[] = [
     honours: "7× elite world champion",
     inductedOn: FIRST_INDUCTION,
     image: vouilloz,
-    imageSet: `${vouilloz480} 480w, ${vouilloz} 1100w`,
+    imageSet: `${vouilloz480} 480w, ${vouilloz} 500w`,
+    focus: "50% 20%",
     summary:
       "Ten world titles, seven of them elite. Vouilloz brought a methodical, almost scientific approach to downhill and defined what a professional racer looked like in the sport's first golden era.",
   },
@@ -82,37 +86,40 @@ export const hallOfFameInductees: readonly HallOfFameInductee[] = [
     slug: "greg-minnaar",
     name: "Greg Minnaar",
     nation: "South Africa",
-    honours: "3× elite world champion",
+    honours: "4× elite world champion",
     uciId: "10002818640",
     inductedOn: FIRST_INDUCTION,
     image: minnaar,
-    imageSet: `${minnaar480} 480w, ${minnaar} 926w`,
+    imageSet: `${minnaar480} 480w, ${minnaar} 960w`,
+    focus: "82% 40%",
     summary:
-      "Three elite world titles and more World Cup downhill wins than anyone. Minnaar's longevity is unmatched: he won at the highest level across three decades.",
+      "Four elite world titles and more World Cup downhill wins than any other man. The first of those titles came in 2003, the last in 2021, when Minnaar was 39.",
   },
   {
     slug: "sam-hill",
     name: "Sam Hill",
     nation: "Australia",
-    honours: "2× elite world champion",
+    honours: "3× elite world champion",
     uciId: "10014070337",
     inductedOn: FIRST_INDUCTION,
     image: hill,
-    imageSet: `${hill480} 480w, ${hill} 1100w`,
+    imageSet: `${hill480} 480w, ${hill} 960w`,
+    focus: "55% 40%",
     summary:
-      "Back-to-back elite world champion in 2006 and 2007. Hill's flat-pedal style and impossible lines made him the rider other riders watched, before he went on to rule enduro.",
+      "Elite world champion in 2006, 2007 and 2010. Hill's flat-pedal style and impossible lines made him the rider other riders watched, before he went on to rule enduro.",
   },
   {
     slug: "gee-atherton",
     name: "Gee Atherton",
     nation: "Great Britain",
-    honours: "Elite world champion 2008",
+    honours: "2× elite world champion",
     uciId: "10003434386",
     inductedOn: FIRST_INDUCTION,
     image: geeAtherton,
-    imageSet: `${geeAtherton480} 480w, ${geeAtherton} 1100w`,
+    imageSet: `${geeAtherton480} 480w, ${geeAtherton} 960w`,
+    focus: "30% 20%",
     summary:
-      "Elite world champion in 2008 and one of the most consistent winners of his generation. A racer built for big, fast, physical tracks.",
+      "Elite world champion in 2008 and 2014. Then Atherton went looking for the limits of the sport itself, riding exposed ridgelines and mountain faces that hardly look possible on a bike.",
   },
   {
     slug: "fabien-barel",
@@ -121,7 +128,8 @@ export const hallOfFameInductees: readonly HallOfFameInductee[] = [
     honours: "2× elite world champion",
     inductedOn: FIRST_INDUCTION,
     image: barel,
-    imageSet: `${barel480} 480w, ${barel} 854w`,
+    imageSet: `${barel480} 480w, ${barel} 960w`,
+    focus: "50% 0%",
     summary:
       "Elite world champion in 2004 and 2005. Barel raced with ferocious commitment and became a reference for preparation and bike development.",
   },
@@ -132,7 +140,8 @@ export const hallOfFameInductees: readonly HallOfFameInductee[] = [
     honours: "World Cup overall champion 2013",
     inductedOn: FIRST_INDUCTION,
     image: smith,
-    imageSet: `${smith480} 480w, ${smith} 851w`,
+    imageSet: `${smith480} 480w, ${smith} 960w`,
+    focus: "65% 40%",
     summary:
       "The 2013 World Cup overall champion, the first Canadian to win it. Smith's raw speed and spirit still inspire a generation of Canadian racers.",
   },
@@ -140,24 +149,30 @@ export const hallOfFameInductees: readonly HallOfFameInductee[] = [
     slug: "rachel-atherton",
     name: "Rachel Atherton",
     nation: "Great Britain",
-    honours: "6× elite world champion",
+    honours: "5× elite world champion",
     uciId: "10003434487",
     inductedOn: FIRST_INDUCTION,
     image: rachelAtherton,
-    imageSet: `${rachelAtherton480} 480w, ${rachelAtherton} 854w`,
+    imageSet: `${rachelAtherton480} 480w, ${rachelAtherton} 500w`,
+    focus: "50% 20%",
     summary:
-      "Six elite world titles and a perfect 2016 World Cup season, winning every round. The most dominant women's downhill racer of her era.",
+      "Five elite world titles, six World Cup overalls and a perfect 2016 season, winning every round. The most dominant women's downhill racer of her era.",
   },
   {
-    slug: "tracy-moseley",
-    name: "Tracy Moseley",
-    nation: "Great Britain",
-    honours: "Elite world champion 2010",
+    slug: "anne-caroline-chausson",
+    name: "Anne-Caroline Chausson",
+    nation: "France",
+    honours: "9× elite world champion",
     inductedOn: FIRST_INDUCTION,
-    image: moseley,
-    imageSet: `${moseley480} 480w, ${moseley} 1100w`,
+    image: chausson,
+    imageSet: `${chausson} 250w`,
+    focus: "50% 30%",
+    credit: {
+      text: "James F. Perry, CC BY-SA 3.0",
+      url: "https://commons.wikimedia.org/wiki/File:Anne-Caroline_Chausson.jpg",
+    },
     summary:
-      "Elite world champion in 2010 and a pioneer of women's gravity racing, who later won three Enduro World Series titles.",
+      "Nine elite downhill world titles, eight of them in a row. Chausson then went back to BMX, the sport of her childhood, and won its first Olympic gold medal for women.",
   },
 ];
 
@@ -182,7 +197,7 @@ export const hallOfFameRuns: readonly HallOfFameRun[] = [
     image: pierronLesGets,
     imageSet: `${pierronLesGets200} 200w, ${pierronLesGets400} 400w, ${pierronLesGets} 720w`,
     summary:
-      "A muddy home World Cup and a roaring French crowd. Starting second to last in the final, Pierron put down the run nobody could answer.",
+      "Heavy rain turned the track into one of the most extreme a World Cup final has been raced on. Rider after rider went down; Pierron won by six and a half seconds.",
   },
   {
     slug: "jackson-goldstone-champery-2025",
@@ -193,7 +208,7 @@ export const hallOfFameRuns: readonly HallOfFameRun[] = [
     image: goldstoneChampery,
     imageSet: `${goldstoneChampery200} 200w, ${goldstoneChampery400} 400w, ${goldstoneChampery} 720w`,
     summary:
-      "A 2:54.153 down the Champéry track for a first elite world title, almost two seconds clear, dedicated to Stevie Smith.",
+      "The perfect run. Goldstone came down Champéry in 2:54.153, almost two seconds clear, for his first elite world title, and dedicated it to Stevie Smith.",
   },
   {
     slug: "aaron-gwin-leogang-2015",
@@ -204,7 +219,7 @@ export const hallOfFameRuns: readonly HallOfFameRun[] = [
     image: gwinLeogang,
     imageSet: `${gwinLeogang200} 200w, ${gwinLeogang400} 400w, ${gwinLeogang} 720w`,
     summary:
-      "His chain snapped on the first pedal stroke. Gwin pumped and carried speed the whole way down and won by 0.045 seconds.",
+      "The chainless run. His chain snapped on the first pedal stroke, so Gwin pumped and carried speed the whole way down, and still won by 0.045 seconds.",
   },
   {
     slug: "loic-bruni-les-gets-2022",

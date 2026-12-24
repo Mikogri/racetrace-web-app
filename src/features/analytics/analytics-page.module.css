@@ -1,0 +1,25 @@
+.page {
+  min-width: 0;
+  gap: 48px;
+  padding-top: 46px;
+}
+
+.section {
+  min-width: 0;
+  width: min(100%, 750px);
+  margin-inline: auto;
+}
+
+.section + .section {
+  padding-top: 48px;
+  border-top: var(--component-border-width) solid var(--color-border-default);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

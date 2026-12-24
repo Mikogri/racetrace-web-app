@@ -48,13 +48,13 @@ The Function forwards Cloudflare's verified client IP using a private gateway he
 
 Do not provide production secrets to untrusted preview branches. Missing runtime bindings return 503 rather than exposing a credential or falling back to a public backend. Validate deep links, API requests, images and Live Timing on the provider URL before assigning a domain. This setup does not deploy through `vite preview` or GitHub Pages.
 
-GitHub Actions runs installation, lint, types, tests, the gateway checks (`node --test scripts/cloudflare-proxy.check.mjs`), build and dependency audit. It does not deploy or modify the database. Cloudflare Git integration performs deployment separately; require CI checks before merging to `main`. Cross-repository OpenAPI checks still require the sibling API checkout and are not performed by this standalone workflow.
+GitHub Actions runs installation, lint, types, tests, the gateway checks (`node --test scripts/cloudflare-proxy.check.mjs`, `node --test scripts/seo-pages.check.mjs`), build and dependency audit. It does not deploy or modify the database. Cloudflare Git integration performs deployment separately; require CI checks before merging to `main`. Cross-repository OpenAPI checks still require the sibling API checkout and are not performed by this standalone workflow.
 
 `src/features/` grupuje strony i ich hooki, `src/components/` zawiera wspólny UI, `src/lib/api-client.ts` obsługuje HTTP, a `src/styles/tokens/` design system. Filtry i wybór riderów są synchronizowane z URL. Błędy i odświeżanie korzystają ze wspólnych stanów aplikacji.
 
 ## Kontrakty i dokumentacja
 
-`public/sitemap.xml` lists the eight main public routes on the current `https://racetrace-web-app.pages.dev` origin; `public/robots.txt` advertises it. Vite copies both files to `dist`, outside the `/api` Function routes. The sitemap excludes filter URLs, navigation aliases and dynamic rider/round/session detail pages; it does not query the API during builds. Update both files when assigning a custom canonical domain or adding a main route. A sitemap helps discovery but does not guarantee indexing of client-rendered content.
+`public/sitemap.xml` lists the main public routes and Beyond articles on `https://racetracemtb.com`; add new ones by hand. Rider pages are listed in `/sitemap-riders.xml`, which `functions/sitemap-riders.xml.js` builds from the API (riders with a Rating, kept for a day). Completed rounds are in `/sitemap-rounds.xml` (`functions/sitemap-rounds.xml.js`), built the same way. `public/robots.txt` advertises all three. `functions/riders/[[path]].js` and `functions/results/rounds/[[path]].js` put the title, description, canonical URL and basic facts of a rider or round in the HTML and answer 404 for unknown ones; they need the same `API_READ_SECRET` as the gateway. Filter URLs, navigation aliases and live-session pages are in no sitemap. A sitemap helps discovery but does not guarantee indexing.
 
 API i frontend używają `camelCase`. Po zmianie API uruchom `npm run contracts:export`, `npm run contracts:generate`, `npm run contracts:check` i `npm run contracts:test`; nie edytuj ręcznie wygenerowanych typów. Komendy wymagają sąsiedniego repozytorium API i .NET.
 
@@ -71,4 +71,4 @@ Wspólna dokumentacja jest utrzymywana w repozytorium backendu:
 - [Wydajność i diagnostyka](https://github.com/Mikogri/racetrace-api/blob/main/docs/PERFORMANCE.md)
 
 Lokalnie te same dokumenty znajdują się w sąsiednim `racetrace-api/docs/`. Linki GitHub wskazują gałąź `main` i wymagają opublikowania zmian dokumentacji w repozytorium API.
-The static `public/llms.txt` summarizes metric definitions and interpretation for text-only agents. Keep it aligned with the About page. It does not expose rankings as data or guarantee crawler indexing.
+`llms.txt` in the repository root (published by Vite at `/llms.txt`) summarizes metric definitions and interpretation for text-only agents. Keep it aligned with the About page. It does not expose rankings as data or guarantee crawler indexing.

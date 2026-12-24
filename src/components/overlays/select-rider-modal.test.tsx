@@ -50,9 +50,64 @@ describe("SelectRiderModal", () => {
     expect(confirmButton).toBeEnabled();
     await user.click(confirmButton);
 
-    expect(onConfirm).toHaveBeenCalledWith(
+    expect(onConfirm).toHaveBeenCalledWith([
       expect.objectContaining({ id: "12", name: "Loic Bruni" }),
+    ]);
+  });
+
+  it("picks up to two riders in order, dropping the oldest past the limit", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({
+              items: [
+                { riderId: 1, fullName: "Rider One" },
+                { riderId: 2, fullName: "Rider Two" },
+                { riderId: 3, fullName: "Rider Three" },
+              ],
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } },
+          ),
+      ),
     );
+    const user = userEvent.setup();
+    const onConfirm = vi.fn();
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    render(
+      <QueryClientProvider client={client}>
+        <SelectRiderModal
+          open
+          onClose={vi.fn()}
+          onConfirm={onConfirm}
+          maxSelected={2}
+          selectionLabels={["A", "B"]}
+        />
+      </QueryClientProvider>,
+    );
+
+    await user.click(await screen.findByRole("option", { name: /rider one/i }));
+    await user.click(screen.getByRole("option", { name: /rider two/i }));
+    await user.click(screen.getByRole("option", { name: /rider three/i }));
+    expect(screen.getByRole("option", { name: /rider one/i })).toHaveAttribute(
+      "aria-selected",
+      "false",
+    );
+    expect(
+      screen.getByRole("option", { name: /rider two/i }),
+    ).toHaveTextContent("A");
+    expect(
+      screen.getByRole("option", { name: /rider three/i }),
+    ).toHaveTextContent("B");
+    await user.click(screen.getByRole("button", { name: "Compare Riders" }));
+
+    expect(onConfirm).toHaveBeenCalledWith([
+      expect.objectContaining({ id: "2" }),
+      expect.objectContaining({ id: "3" }),
+    ]);
   });
 
   it("closes with Escape and restores focus", async () => {

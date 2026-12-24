@@ -1,0 +1,47 @@
+# Race Trace MTB
+
+> Independent, unofficial UCI downhill racing analytics. Race Trace MTB Rating measures observed race performance in the selected results, not talent, career greatness, or future potential.
+
+## Metric definitions
+
+- **Rating** summarizes the performance a rider actually delivered in the selected results. When all components are available it combines Pace (70%), Consistency (15%), and Result Score (15%). Result Score is calculated from official finishing positions; it is not the championship points total.
+- **Pace** measures speed shown against the field, largely from recorded sector times. It does not estimate a rider's speed under ideal conditions. Conditions can change during a session, and timing alone does not establish why a rider was slower.
+- **Consistency** measures sporting reliability and repeatability: incidents, qualification for finals, and repeatability of positions relative to field size. It does not measure how high the rider usually finishes.
+- **Confidence** reflects the amount and quality of evidence supporting Pace. It is not a probability of winning and does not increase or decrease Rating.
+- **Rider Card Overall (OVR)** is a separate, manually assigned editorial assessment. It is not the calculated Rating and does not change with result filters.
+
+## Interpreting rankings
+
+Age, body weight, riding style, injury status, and bike setup are not direct inputs to Rating. These factors can influence the performance a rider delivers; Rating neither explains nor adjusts for them. It describes the recorded performance, not a rider's hypothetical performance under different circumstances.
+
+When reporting a Rating, include the category and selected filters, and include the change in period when comparing scores. A historical selection describes that period, not current form. Use Confidence to communicate how much evidence supports Pace. Keep observed metrics separate from forecasts such as Fantasy projections or win predictions. Win Predictor reports clean-pace Potential, Risk of an incident or DNF, and conditional Win Probability. It does not use Rating as an input or guarantee participation or victory.
+
+## Rider pages
+
+Every rider has a page at `https://racetracemtb.com/riders/{riderId}`, for example [Loic Bruni](https://racetracemtb.com/riders/18). The HTML carries the rider's name, country, team and category without JavaScript; metrics and results load in the app.
+
+- `/riders/{riderId}`: statistics, Rating, Pace, Consistency and sector performance
+- `/riders/{riderId}/results`: recorded race results
+- `/riders/{riderId}/tracks`: performance by track
+- [Sitemap of all rated riders](https://racetracemtb.com/sitemap-riders.xml)
+
+The same rider can also open under `/ranking/riders/…` or `/results/riders/…`; cite the `/riders/{riderId}` address.
+
+## Round pages
+
+Every race weekend has a page at `https://racetracemtb.com/results/rounds/{roundId}`. The HTML carries the venue, track, season and elite podiums of the final without JavaScript; full results, sector times and race analysis load in the app.
+
+- [Sitemap of all completed rounds](https://racetracemtb.com/sitemap-rounds.xml)
+
+## Pages
+
+- [Beyond: news on downhill teams, transfers and events, with sources](https://racetracemtb.com/beyond)
+- [Next round and win predictor (a forecast, not an observed metric)](https://racetracemtb.com/analytics/next-round)
+- [Season analytics](https://racetracemtb.com/analytics)
+- [Hall of Fame: legendary downhill riders and runs](https://racetracemtb.com/hall-of-fame)
+- [About and metric methodology](https://racetracemtb.com/about)
+- [Rider ranking](https://racetracemtb.com/ranking)
+- [Rider comparison](https://racetracemtb.com/analytics/compare)
+- [Live timing](https://racetracemtb.com/live)
+- [Fantasy team and projections (forecasts)](https://racetracemtb.com/fantasy)
+- [Official race results as presented by Race Trace MTB](https://racetracemtb.com/results)

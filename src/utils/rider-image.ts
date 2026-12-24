@@ -18,18 +18,23 @@ const riderImages = [
   riderYellowBlack,
 ];
 
-export function riderImageFromId(id: string, fullName?: string | null) {
+/** Index of the rider's kit: a hash of the id, with Loïc Bruni always in red. */
+function riderKitIndex(id: string, fullName?: string | null) {
   const normalizedName = fullName
     ?.normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .trim()
     .toLocaleLowerCase();
-  if (normalizedName === "loic bruni") return riderRed;
+  if (normalizedName === "loic bruni") return riderImages.indexOf(riderRed);
 
   const hash = [...id].reduce(
     (value, character) =>
       (Math.imul(value, 31) + (character.codePointAt(0) ?? 0)) >>> 0,
     0,
   );
-  return riderImages[hash % riderImages.length];
+  return hash % riderImages.length;
+}
+
+export function riderImageFromId(id: string, fullName?: string | null) {
+  return riderImages[riderKitIndex(id, fullName)];
 }

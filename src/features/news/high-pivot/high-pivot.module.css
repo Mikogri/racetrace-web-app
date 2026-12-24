@@ -1,0 +1,250 @@
+/* The High Pivot figures: neutral line drawings, white for the low pivot, gold for the high one. */
+
+.withPlot {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) 170px;
+  gap: var(--space-24);
+}
+
+.panelTitle {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-body);
+  font-size: 13px;
+}
+
+.panelTitle[data-layout="low"] {
+  color: var(--color-text-primary);
+}
+
+.panelTitle[data-layout="high"] {
+  color: var(--color-brand-primary);
+}
+
+.scene {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ---------- Enlarged paths ---------- */
+
+.plot {
+  display: grid;
+  gap: var(--space-8);
+  align-content: start;
+}
+
+.plot svg {
+  display: block;
+  width: 100%;
+  max-width: 170px;
+  height: auto;
+}
+
+.grid {
+  stroke: var(--color-border-subtle);
+  stroke-width: 0.8;
+}
+
+.tick,
+.direction {
+  fill: var(--color-text-secondary);
+  font-family: var(--font-family-body);
+  font-size: 8px;
+}
+
+.tick {
+  text-anchor: end;
+}
+
+.plotPath {
+  fill: none;
+  stroke: var(--color-text-primary);
+  stroke-width: 1.8;
+}
+
+.plotPath[data-layout="high"] {
+  stroke: var(--color-brand-primary);
+}
+
+/* ---------- Drawing ---------- */
+
+.tyre,
+.rim,
+.spoke,
+.frame,
+.swingarm,
+.path,
+.chain,
+.upperRun,
+.shockShaft,
+.shockBody,
+.armHint,
+.vertical,
+.pushLine,
+.pivotRing {
+  fill: none;
+}
+
+.tyre {
+  stroke: rgb(255 255 255 / 13%);
+  stroke-width: 28;
+}
+
+.rim {
+  stroke: rgb(255 255 255 / 20%);
+  stroke-width: 3;
+}
+
+.spoke {
+  stroke: rgb(255 255 255 / 9%);
+  stroke-width: 3;
+}
+
+.frame {
+  stroke: rgb(255 255 255 / 20%);
+  stroke-linejoin: round;
+  stroke-width: 16;
+}
+
+.swingarm {
+  stroke: rgb(255 255 255 / 48%);
+  stroke-linejoin: round;
+  stroke-width: 12;
+}
+
+.shockShaft {
+  stroke: rgb(255 255 255 / 30%);
+  stroke-width: 9;
+}
+
+.shockBody {
+  stroke: rgb(255 255 255 / 30%);
+  stroke-width: 26;
+}
+
+.armHint {
+  stroke: rgb(255 255 255 / 14%);
+  stroke-linecap: round;
+  stroke-width: 14;
+}
+
+.path {
+  stroke: var(--color-text-primary);
+  stroke-linecap: round;
+  stroke-width: 7;
+}
+
+.path[data-layout="high"] {
+  stroke: var(--color-brand-primary);
+}
+
+.faint {
+  opacity: 0.35;
+}
+
+.dot {
+  fill: var(--color-text-primary);
+}
+
+.dot[data-layout="high"] {
+  fill: var(--color-brand-primary);
+}
+
+.pivotRing {
+  fill: var(--color-surface-page);
+  stroke: var(--color-text-primary);
+  stroke-width: 5;
+}
+
+.pivotRing[data-layout="high"] {
+  stroke: var(--color-brand-primary);
+}
+
+.sprocket {
+  fill: var(--color-surface-page);
+  stroke: rgb(255 255 255 / 26%);
+  stroke-width: 3;
+}
+
+.chain {
+  stroke: rgb(255 255 255 / 40%);
+  stroke-width: 5;
+}
+
+.upperRun {
+  stroke: var(--color-text-primary);
+  stroke-linecap: round;
+  stroke-width: 9;
+}
+
+.upperRun[data-layout="high"] {
+  stroke: var(--color-brand-primary);
+}
+
+.crank {
+  fill: none;
+  stroke: #b4b4b2;
+  stroke-linecap: round;
+  stroke-width: 13;
+}
+
+.crank .pedal {
+  stroke-width: 20;
+}
+
+.crankRest {
+  opacity: 0.22;
+}
+
+.ground {
+  fill: rgb(255 255 255 / 5%);
+  stroke: rgb(255 255 255 / 34%);
+  stroke-width: 4;
+}
+
+.vertical {
+  stroke: rgb(255 255 255 / 22%);
+  stroke-dasharray: 3%;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.pushLine {
+  stroke: #7797d2;
+  stroke-dasharray: 14 12;
+  stroke-width: 5;
+}
+
+.arrow {
+  fill: none;
+  stroke: #7797d2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 9;
+}
+
+.arrow[data-layout="low"] {
+  stroke: var(--color-text-primary);
+}
+
+.arrow[data-layout="high"] {
+  stroke: var(--color-brand-primary);
+}
+
+@media (max-width: 760px) {
+  .withPlot {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-15) var(--space-12);
+  }
+
+  .plot {
+    grid-column: 1 / -1;
+    justify-items: center;
+  }
+
+  .plot svg {
+    width: 170px;
+  }
+}

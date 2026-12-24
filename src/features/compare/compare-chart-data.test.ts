@@ -72,7 +72,7 @@ describe("compare chart preparation", () => {
   it("keeps the last numerically ordered result per round without mutating API data", () => {
     const data = chartData();
     const original = structuredClone(data);
-    const series = pointsSeries(data, "/compare");
+    const series = pointsSeries(data, "/analytics/compare");
     expect(series[0].points).toEqual([
       {
         label: "2025 · R2",
@@ -86,7 +86,7 @@ describe("compare chart preparation", () => {
 
   it("sorts tied dates by numeric round ID while retaining null ratings", () => {
     const data = chartData();
-    const series = ratingSeries(data, "/compare");
+    const series = ratingSeries(data, "/analytics/compare");
     expect(
       series[0].points.map((point) => [
         point.label,

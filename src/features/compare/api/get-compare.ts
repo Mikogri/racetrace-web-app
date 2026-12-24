@@ -28,6 +28,8 @@ const compareRiderSchema = z.object({
         sectorIndex: z.number().int(),
         averageGap: nullableNumberSchema,
         samplesCount: z.number().int(),
+        // The last entry is the finish sector, averaged over every track by the API.
+        isFinishSector: z.boolean().optional().default(false),
       }),
     )
     .optional()

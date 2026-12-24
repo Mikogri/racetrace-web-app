@@ -123,6 +123,27 @@
     center / contain no-repeat;
 }
 
+/* With several picks, each shows its place in the order (A, B) instead of the check. */
+.riderOption.labelled::after {
+  display: none;
+}
+
+.selectionLabel {
+  display: inline-flex;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-primary);
+  font-family: var(--font-family-data);
+  font-size: 11px;
+  line-height: 1;
+  border: var(--component-border-width) solid var(--color-border-strong);
+  border-radius: 4px;
+}
+
 .riderDot {
   display: none;
 }

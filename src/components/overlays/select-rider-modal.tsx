@@ -21,9 +21,14 @@ import styles from "./select-rider-modal.module.css";
 type SelectRiderModalProps = {
   open: boolean;
   onClose: () => void;
-  onConfirm: (rider: RiderSummary) => void;
+  /** The chosen riders, in the order they were picked. */
+  onConfirm: (riders: RiderSummary[]) => void;
   excludedRiderIds?: string[];
   filters?: MetricsFilters;
+  /** How many riders can be picked at once; past it, a new pick drops the oldest. */
+  maxSelected?: number;
+  /** Labels shown on the picked riders when more than one can be picked, in order. */
+  selectionLabels?: readonly string[];
 };
 
 export function SelectRiderModal({
@@ -32,9 +37,18 @@ export function SelectRiderModal({
   onConfirm,
   excludedRiderIds = [],
   filters = emptyMetricsFilters,
+  maxSelected = 1,
+  selectionLabels = [],
 }: SelectRiderModalProps) {
   const [search, setSearch] = useState("");
-  const [selected, setSelected] = useState<RiderSummary | null>(null);
+  const [selected, setSelected] = useState<RiderSummary[]>([]);
+  const multiple = maxSelected > 1;
+  const toggle = (rider: RiderSummary) =>
+    setSelected((current) =>
+      current.some((item) => item.id === rider.id)
+        ? current.filter((item) => item.id !== rider.id)
+        : [...current, rider].slice(-maxSelected),
+    );
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
   const [scrollThumb, setScrollThumb] = useState({
@@ -55,7 +69,7 @@ export function SelectRiderModal({
 
   const handleClose = () => {
     setSearch("");
-    setSelected(null);
+    setSelected([]);
     onClose();
   };
 
@@ -93,7 +107,7 @@ export function SelectRiderModal({
     <Dialog
       className={styles.dialog}
       open={open}
-      title="Select Rider"
+      title={multiple ? "Select Riders" : "Select Rider"}
       onClose={handleClose}
       initialFocusRef={inputRef}
     >
@@ -129,22 +143,33 @@ export function SelectRiderModal({
             />
           ) : (
             <div className={styles.listbox} role="listbox" aria-label="Riders">
-              {riders.map((rider) => (
-                <button
-                  key={rider.id}
-                  type="button"
-                  role="option"
-                  aria-selected={selected?.id === rider.id}
-                  className={styles.riderOption}
-                  onClick={() => setSelected(rider)}
-                >
-                  <img className={styles.riderDot} src={riderDot} alt="" />
-                  <span className={styles.riderText}>
-                    <strong>{normalizeDisplayName(rider.name)}</strong>
-                    <span>{normalizeDisplayName(rider.team ?? "--")}</span>
-                  </span>
-                </button>
-              ))}
+              {riders.map((rider) => {
+                const order = selected.findIndex(
+                  (item) => item.id === rider.id,
+                );
+                const label = multiple ? selectionLabels[order] : undefined;
+                return (
+                  <button
+                    key={rider.id}
+                    type="button"
+                    role="option"
+                    aria-selected={order >= 0}
+                    className={`${styles.riderOption} ${label ? styles.labelled : ""}`}
+                    onClick={() =>
+                      multiple ? toggle(rider) : setSelected([rider])
+                    }
+                  >
+                    <img className={styles.riderDot} src={riderDot} alt="" />
+                    <span className={styles.riderText}>
+                      <strong>{normalizeDisplayName(rider.name)}</strong>
+                      <span>{normalizeDisplayName(rider.team ?? "--")}</span>
+                    </span>
+                    {label ? (
+                      <span className={styles.selectionLabel}>{label}</span>
+                    ) : null}
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>
@@ -176,16 +201,16 @@ export function SelectRiderModal({
         <Button
           variant="primary"
           fullWidth
-          disabled={selected === null}
+          disabled={selected.length === 0}
           onClick={() => {
-            if (selected) {
+            if (selected.length > 0) {
               onConfirm(selected);
               setSearch("");
-              setSelected(null);
+              setSelected([]);
             }
           }}
         >
-          Select Rider
+          {selected.length > 1 ? "Compare Riders" : "Select Rider"}
         </Button>
       </ModalFooter>
     </Dialog>

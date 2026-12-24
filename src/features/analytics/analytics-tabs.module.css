@@ -1,0 +1,13 @@
+/* Tighter than the rider tabs: the text sits closer to the bar, as the Results season menu. */
+.row {
+  border-bottom: var(--component-border-width) solid var(--color-border-default);
+}
+
+.row nav,
+.row nav a {
+  height: 44px;
+}
+
+.row nav a {
+  padding: var(--space-15) 0 var(--space-12);
+}

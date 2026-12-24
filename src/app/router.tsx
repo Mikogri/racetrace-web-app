@@ -2,13 +2,19 @@ import { createBrowserRouter, Navigate } from "react-router-dom";
 import { AppShell } from "../components/layout/app-shell";
 import { routes } from "../config/routes";
 import {
+  LegacyCompareRedirect,
+  LegacyNewsRedirect,
   LegacyRiderVenuesRedirect,
   LegacyRoundDetailsRedirect,
   LegacySessionResultsRedirect,
 } from "./routes/legacy-route-redirects";
 import { NotFoundPage, RouteErrorPage } from "./routes/route-states";
 
-import HomePage from "../features/home/home-page";
+import NewsPage from "../features/news/news-page";
+import NewsArticlePage from "../features/news/news-article-page";
+import LastRoundPage from "../features/analytics/last-round-page";
+import NextRoundPage from "../features/analytics/next-round-page";
+import SeasonAnalyticsPage from "../features/analytics/season-analytics-page";
 import RankingPage from "../features/ranking/ranking-page";
 import ResultsPage from "../features/results/results-page";
 import LivePage from "../features/live/live-page";
@@ -63,7 +69,35 @@ export const router = createBrowserRouter([
     element: <AppShell />,
     errorElement: routeErrorElement,
     children: [
-      { index: true, element: <HomePage />, errorElement: routeErrorElement },
+      // There is no home page: the site opens on Beyond.
+      { index: true, element: <Navigate to={routes.news} replace /> },
+      {
+        path: "beyond",
+        element: <NewsPage />,
+        errorElement: routeErrorElement,
+      },
+      {
+        path: "beyond/:slug",
+        element: <NewsArticlePage />,
+        errorElement: routeErrorElement,
+      },
+      {
+        path: "analytics",
+        element: <SeasonAnalyticsPage />,
+        errorElement: routeErrorElement,
+      },
+      {
+        path: "analytics/last-round",
+        element: <LastRoundPage />,
+        errorElement: routeErrorElement,
+      },
+      {
+        path: "analytics/next-round",
+        element: <NextRoundPage />,
+        errorElement: routeErrorElement,
+      },
+      // Transfers (features/analytics/transfers-page.tsx) and Teams & Riders
+      // (features/analytics/teams-page.tsx) are hidden for now: no route, no menu entry.
       {
         path: "ranking",
         element: <RankingPage />,
@@ -81,7 +115,7 @@ export const router = createBrowserRouter([
         errorElement: routeErrorElement,
       },
       {
-        path: "compare",
+        path: "analytics/compare",
         element: <ComparePage />,
         errorElement: routeErrorElement,
       },
@@ -138,7 +172,9 @@ export const router = createBrowserRouter([
       riderRoute("ranking/riders/:riderId"),
       riderRoute("results/riders/:riderId"),
       riderRoute("live/riders/:riderId"),
-      riderRoute("compare/riders/:riderId"),
+      riderRoute("analytics/compare/riders/:riderId"),
+      { path: "news/*", element: <LegacyNewsRedirect /> },
+      { path: "compare/*", element: <LegacyCompareRedirect /> },
       riderRoute("fantasy/riders/:riderId"),
       riderRoute("about/riders/:riderId"),
       {

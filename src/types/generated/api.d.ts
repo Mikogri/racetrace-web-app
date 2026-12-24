@@ -4172,6 +4172,140 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/analytics/season-insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    season?: number;
+                    category?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SeasonInsightsDto"];
+                        "text/json": components["schemas"]["SeasonInsightsDto"];
+                        "text/plain": components["schemas"]["SeasonInsightsDto"];
+                    };
+                };
+                /** @description Invalid query, payload or model binding. Framework validation uses Problem Details; domain validation uses the API error envelope. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        } | {
+                            detail?: null | string;
+                            errors?: {
+                                [key: string]: string[];
+                            };
+                            instance?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            title?: null | string;
+                            type?: null | string;
+                        };
+                    };
+                };
+                /** @description API access, database or upstream error. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description API access, database or upstream error. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Requested resource unavailable, conflicting operation or invalid imported data. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description API access, database or upstream error. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description API access, database or upstream error. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/compare": {
         parameters: {
             query?: never;
@@ -11472,6 +11606,137 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/teams/transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TeamStintDto"][];
+                        "text/json": components["schemas"]["TeamStintDto"][];
+                        "text/plain": components["schemas"]["TeamStintDto"][];
+                    };
+                };
+                /** @description Invalid query, payload or model binding. Framework validation uses Problem Details; domain validation uses the API error envelope. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        } | {
+                            detail?: null | string;
+                            errors?: {
+                                [key: string]: string[];
+                            };
+                            instance?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            title?: null | string;
+                            type?: null | string;
+                        };
+                    };
+                };
+                /** @description API access, database or upstream error. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description API access, database or upstream error. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Requested resource unavailable, conflicting operation or invalid imported data. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description API access, database or upstream error. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description API access, database or upstream error. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/teams/{teamId}": {
         parameters: {
             query?: never;
@@ -12268,9 +12533,38 @@ export interface components {
             name: string;
             shortName: string;
         };
+        ChampionshipBattleDto: {
+            /** Format: int64 */
+            championRiderId: null | number;
+            /** Format: int64 */
+            clinchedAfterRoundId: null | number;
+            complete: boolean;
+            /** Format: int32 */
+            completedRounds: number;
+            countries: components["schemas"]["ChampionshipCountryDto"][];
+            levelCode: null | string;
+            maxPoints: components["schemas"]["RoundMaxPointsDto"][];
+            name: string;
+            /** Format: int64 */
+            pointsSystemId: number;
+            riders: components["schemas"]["ChampionshipRiderDto"][];
+            roundIds: number[];
+        };
         ChampionshipContext: {
             eligible: boolean;
             sessionTypes: string[];
+        };
+        ChampionshipCountryDto: {
+            bestName: string;
+            /** Format: int64 */
+            bestRiderId: number;
+            /** Format: double */
+            bestTotal: number;
+            countryCode: string;
+            /** Format: double */
+            points: number;
+            /** Format: int32 */
+            riders: number;
         };
         ChampionshipProjection: {
             canChange: null | boolean;
@@ -12287,6 +12581,19 @@ export interface components {
             riderId: null | string;
             uciId: string;
         };
+        ChampionshipRiderDto: {
+            countryCode: null | string;
+            /** Format: int64 */
+            eliminatedAfterRoundId: null | number;
+            name: string;
+            /** Format: int32 */
+            position: number;
+            /** Format: int64 */
+            riderId: number;
+            steps: components["schemas"]["ChampionshipStepDto"][];
+            /** Format: double */
+            total: number;
+        };
         ChampionshipRun: {
             name: string;
             /** Format: int32 */
@@ -12299,6 +12606,14 @@ export interface components {
             complete: boolean;
             riders: components["schemas"]["ChampionshipRun"][];
             sessionType: string;
+        };
+        ChampionshipStepDto: {
+            /** Format: double */
+            points: number;
+            /** Format: int64 */
+            roundId: number;
+            /** Format: double */
+            total: number;
         };
         ChaosComponentDto: {
             key: string;
@@ -12984,6 +13299,19 @@ export interface components {
             /** Format: int32 */
             totalPages: number;
         };
+        PeakPerformanceDto: {
+            championship: string;
+            countryCode: null | string;
+            /** Format: int32 */
+            finalPosition: null | number;
+            name: string;
+            /** Format: double */
+            points: number;
+            /** Format: int64 */
+            riderId: number;
+            /** Format: int64 */
+            roundId: number;
+        };
         PerformanceBinDto: {
             /** Format: int32 */
             count: number;
@@ -13073,6 +13401,8 @@ export interface components {
             /** Format: double */
             currentSeasonRating: null | number;
             /** Format: double */
+            dnfProbability: number;
+            /** Format: double */
             expectedPerformance: number;
             /** Format: double */
             expectedPosition: number;
@@ -13088,11 +13418,15 @@ export interface components {
             /** Format: int32 */
             position: number;
             /** Format: double */
+            potential: number;
+            /** Format: double */
             predictionScore: number;
             /** Format: double */
             previousSeasonRating: null | number;
             /** Format: int64 */
             riderId: number;
+            /** Format: double */
+            risk: number;
             /** Format: int64 */
             teamId: null | number;
             teamName: null | string;
@@ -13100,6 +13434,47 @@ export interface components {
             top5Probability: number;
             /** Format: double */
             winProbability: number;
+        };
+        PointsLostDto: {
+            countryCode: null | string;
+            finals: components["schemas"]["PointsLostFinalDto"][];
+            incidents: components["schemas"]["PointsLostIncidentDto"][];
+            name: string;
+            /** Format: int32 */
+            position: null | number;
+            /** Format: int32 */
+            potentialPosition: null | number;
+            /** Format: int64 */
+            riderId: number;
+            /** Format: double */
+            seasonPoints: number;
+            /** Format: double */
+            total: number;
+        };
+        PointsLostFinalDto: {
+            /** Format: double */
+            lost: number;
+            /** Format: int64 */
+            roundId: number;
+            /** Format: double */
+            scored: number;
+        };
+        PointsLostIncidentDto: {
+            /** Format: double */
+            expected: number;
+            /** Format: int32 */
+            finalPosition: null | number;
+            /** Format: double */
+            lost: number;
+            /** Format: int64 */
+            roundId: number;
+            /** Format: double */
+            scored: number;
+            /** Format: int32 */
+            split: number;
+            /** Format: int32 */
+            splitPosition: number;
+            status: null | string;
         };
         PointsRecalculateRequest: {
             categoryCode: null | string;
@@ -13518,6 +13893,25 @@ export interface components {
             venueId: null | number;
             venueName: null | string;
         };
+        RoundCompetitivenessDto: {
+            /** Format: int32 */
+            finishers: number;
+            /** Format: int64 */
+            roundId: number;
+            /** Format: double */
+            top10Gap: null | number;
+            /** Format: double */
+            top10GapPercent: null | number;
+            /** Format: double */
+            top5Gap: null | number;
+            /** Format: double */
+            winningMargin: null | number;
+        };
+        RoundFieldSpreadDto: {
+            /** Format: int64 */
+            roundId: number;
+            spread: components["schemas"]["FieldSpreadDto"];
+        };
         RoundListItemDto: {
             competitionClassCode: null | string;
             /** Format: int64 */
@@ -13545,6 +13939,12 @@ export interface components {
             /** Format: int64 */
             venueId: null | number;
             venueName: null | string;
+        };
+        RoundMaxPointsDto: {
+            /** Format: double */
+            points: number;
+            /** Format: int64 */
+            roundId: number;
         };
         RoundProfileResponseDto: {
             analytics: null | components["schemas"]["RoundRaceAnalyticsDto"];
@@ -13607,6 +14007,43 @@ export interface components {
             /** Format: double */
             sectorsWonPercent: null | number;
         };
+        SeasonChampionDto: {
+            countryCode: null | string;
+            kind: string;
+            name: string;
+            /** Format: int64 */
+            riderId: number;
+            /** Format: int64 */
+            roundId: null | number;
+            title: string;
+        };
+        SeasonInsightRoundDto: {
+            completed: boolean;
+            countryCode: null | string;
+            levelCode: null | string;
+            levelName: null | string;
+            /** Format: int64 */
+            roundId: number;
+            /** Format: int32 */
+            roundNumber: null | number;
+            startDate: null | string;
+            venue: null | string;
+        };
+        SeasonInsightsDto: {
+            category: string;
+            champions: components["schemas"]["SeasonChampionDto"][];
+            championships: components["schemas"]["ChampionshipBattleDto"][];
+            competitiveness: components["schemas"]["RoundCompetitivenessDto"][];
+            fieldSpreads: components["schemas"]["RoundFieldSpreadDto"][];
+            peakPerformances: components["schemas"]["PeakPerformanceDto"][];
+            pointsLost: components["schemas"]["PointsLostDto"][];
+            pointsLostLeader: null | components["schemas"]["PointsLostDto"];
+            positionSwings: components["schemas"]["SeasonSwingDto"][];
+            rounds: components["schemas"]["SeasonInsightRoundDto"][];
+            /** Format: int32 */
+            season: number;
+            sectorImpact: components["schemas"]["SectorImpactDto"];
+        };
         SeasonOverviewResponseDto: {
             lastCompletedRound: null | components["schemas"]["SeasonSummaryRoundDto"];
             nextRound: null | components["schemas"]["SeasonSummaryRoundDto"];
@@ -13652,6 +14089,18 @@ export interface components {
             trackName: null | string;
             venueName: null | string;
         };
+        SeasonSwingDto: {
+            countryCode: null | string;
+            /** Format: int32 */
+            finals: number;
+            /** Format: double */
+            median: number;
+            name: string;
+            /** Format: int64 */
+            riderId: number;
+            /** Format: int32 */
+            total: number;
+        };
         SectorContributionDto: {
             /** Format: double */
             gapSeconds: number;
@@ -13667,6 +14116,29 @@ export interface components {
             ridersCount: number;
             /** Format: int32 */
             sectorIndex: number;
+        };
+        SectorImpactCellDto: {
+            /** Format: double */
+            impact: number;
+            /** Format: double */
+            positionImpact: null | number;
+            /** Format: double */
+            relativeImpact: number;
+            /** Format: int32 */
+            riders: number;
+            /** Format: int64 */
+            roundId: number;
+            /** Format: int32 */
+            sectorIndex: number;
+            session: string;
+        };
+        SectorImpactDto: {
+            cells: components["schemas"]["SectorImpactCellDto"][];
+            sessions: components["schemas"]["SectorSessionOptionDto"][];
+        };
+        SectorSessionOptionDto: {
+            code: string;
+            label: string;
         };
         SessionPositionDto: {
             /** Format: int32 */
@@ -13756,6 +14228,23 @@ export interface components {
             averageSpeed: null | number;
             /** Format: double */
             topSpeed: null | number;
+        };
+        TeamStintDto: {
+            countryCode: null | string;
+            firstName: null | string;
+            /** Format: int64 */
+            id: number;
+            lastName: null | string;
+            /** Format: int64 */
+            riderId: number;
+            teamCode: null | string;
+            /** Format: int64 */
+            teamId: number;
+            teamName: null | string;
+            /** Format: date */
+            validFrom: string;
+            /** Format: date */
+            validTo: null | string;
         };
         TrackFilterOptionDto: {
             /** Format: double */

@@ -60,3 +60,67 @@ export function formatCountryName(code: string | null | undefined) {
   const normalizedCode = code.trim().toUpperCase();
   return countryNames[normalizedCode] ?? normalizedCode;
 }
+
+/** flagcdn.com codes (ISO 3166-1 alpha-2, lower case) by the three-letter codes in the data. */
+const flagCodes: Record<string, string> = {
+  AND: "ad",
+  ARG: "ar",
+  AUS: "au",
+  AUT: "at",
+  BEL: "be",
+  BGR: "bg",
+  BUL: "bg",
+  BRA: "br",
+  CAN: "ca",
+  CHE: "ch",
+  CHI: "cl",
+  CHL: "cl",
+  CHN: "cn",
+  COL: "co",
+  CRO: "hr",
+  CRI: "cr",
+  CZE: "cz",
+  DEU: "de",
+  DEN: "dk",
+  DNK: "dk",
+  ESP: "es",
+  ECU: "ec",
+  EST: "ee",
+  FIN: "fi",
+  FRA: "fr",
+  GBR: "gb",
+  GER: "de",
+  IRL: "ie",
+  IDN: "id",
+  INA: "id",
+  ISR: "il",
+  ITA: "it",
+  JPN: "jp",
+  KOR: "kr",
+  LTU: "lt",
+  LAT: "lv",
+  LVA: "lv",
+  MEX: "mx",
+  NED: "nl",
+  NLD: "nl",
+  NOR: "no",
+  NZL: "nz",
+  POL: "pl",
+  POR: "pt",
+  PRT: "pt",
+  RSA: "za",
+  ROU: "ro",
+  SRB: "rs",
+  SLO: "si",
+  SUI: "ch",
+  SVK: "sk",
+  SWE: "se",
+  UKR: "ua",
+  USA: "us",
+};
+
+/** The flagcdn.com code of a country, or null when it has none here. */
+export function countryFlagCode(code: string | null | undefined) {
+  if (!code) return null;
+  return flagCodes[code.trim().toUpperCase()] ?? null;
+}

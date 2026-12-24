@@ -17,11 +17,13 @@ export function NextRoundSection({
   loading,
   error = false,
   nextSeason,
+  title = "Next Round",
 }: {
   summary?: HomeSummary;
   loading: boolean;
   error?: boolean;
   nextSeason?: number;
+  title?: string;
 }) {
   const round = summary?.nextRound;
   const upcomingSeason =
@@ -31,7 +33,7 @@ export function NextRoundSection({
     return (
       <div className={styles.sectionBlock}>
         <SectionHeader
-          title="Next Round"
+          title={title}
           meta={
             error
               ? [summary?.season ?? "----"]
@@ -61,7 +63,7 @@ export function NextRoundSection({
   return (
     <div className={styles.sectionBlock}>
       <SectionHeader
-        title="Next Round"
+        title={title}
         meta={[
           loading ? <Scaffold compact /> : classCode(round),
           loading ? (

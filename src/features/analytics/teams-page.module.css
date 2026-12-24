@@ -1,0 +1,94 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-10);
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* A framed table with a header, like the round leaderboard. */
+.frame {
+  overflow: hidden;
+  border: var(--component-border-width) solid var(--color-border-default);
+  border-radius: var(--radius-panel);
+}
+
+.frameHeader {
+  display: flex;
+  gap: var(--space-10);
+  align-items: center;
+  justify-content: space-between;
+  min-height: 71px;
+  padding: var(--space-14);
+  border-bottom: var(--component-border-width) solid var(--color-border-default);
+}
+
+.frameHeader > div {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.frameHeader h2,
+.frameHeader p {
+  margin: 0;
+}
+
+.frameHeader h2 {
+  color: var(--color-text-primary);
+  font-family: var(--font-family-body);
+  font-size: 18px;
+  font-weight: var(--font-weight-medium);
+}
+
+.frameHeader p {
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-mono-variable);
+  font-size: 12px;
+  font-weight: 450;
+}
+
+.clear,
+.teamLink {
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  background: none !important;
+  border: 0;
+}
+
+.clear {
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-data);
+  font-size: 12px;
+}
+
+.clear:hover {
+  color: var(--color-text-primary);
+}
+
+.teamLink {
+  color: var(--color-text-primary);
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-strong);
+  text-underline-offset: 3px;
+}
+
+.teamLink:hover {
+  text-decoration-color: currentColor;
+}
+
+.muted {
+  color: var(--color-text-tertiary);
+}
+
+.new {
+  color: var(--color-brand-primary);
+}
+
+.serving {
+  display: inline-flex;
+  gap: var(--space-8);
+  align-items: baseline;
+  white-space: nowrap;
+}

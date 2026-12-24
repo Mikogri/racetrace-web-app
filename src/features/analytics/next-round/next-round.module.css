@@ -1,0 +1,529 @@
+/* Next Round, in the style of Season Analytics: one frame of sections (`season-insights.module.css`
+   `.board` / `.pair`), the round and its countdown on top, then plain lists in pairs: no cards,
+   badges or tables, one hairline between rows. */
+
+.filterRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-18);
+  align-items: center;
+}
+
+.filterDot {
+  width: 4px;
+  height: 4px;
+  background: rgb(99 99 99);
+  border-radius: 50%;
+}
+
+/* The hero row: the round, then the countdown. */
+.hero {
+  display: grid;
+  /* The same halves as the panels below, so the cards line up with them. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.heroCard {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: var(--space-5);
+  min-height: 132px;
+  padding: var(--space-18) var(--space-20);
+  overflow: hidden;
+}
+
+.heroCard + .heroCard {
+  border-left: var(--component-border-width) solid var(--color-border-default);
+}
+
+/* The round's class and number as a muted line of text. */
+.heroLabel {
+  color: var(--color-text-tertiary);
+  font-size: 13px;
+}
+
+.heroVenue {
+  justify-self: start;
+  color: var(--color-text-primary);
+  font-size: 26px;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.15;
+}
+
+.heroMeta {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+/* Plain ranked rows: a muted number or year, the name with a muted note after it, a value on the
+   right; `data-bar` draws a share as a hairline along the bottom of the row. */
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  column-gap: var(--space-10);
+  align-items: center;
+  min-height: 40px;
+  padding: var(--space-8) 0;
+  font-size: 13px;
+  border-bottom: var(--component-border-width) solid var(--color-border-default);
+}
+
+.list li:last-child {
+  border-bottom: 0;
+}
+
+.forecastList li,
+.forecastHeader {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) minmax(0, 48%);
+  column-gap: var(--space-10);
+  align-items: center;
+}
+
+/* The header row: column labels in the text font, with a sample of each line next to the measure
+   it draws. */
+.forecastHeader {
+  /* As far from the section title as every other section's content; from the first row, the same
+     space as between two rows (their own 10px padding twice). */
+  margin-bottom: calc(var(--space-24) * -1 + var(--space-10));
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-sans);
+  font-size: 12px;
+}
+
+.forecastHeader > :first-child {
+  color: var(--color-text-tertiary);
+}
+
+/* One bar a row, all on the same 0-100 scale: Potential as a dashed grey line, the win chance as
+   a solid line in the brand colour over it, Risk as a grey tick where its value falls. The header carries a
+   sample of each next to its column. */
+.legend {
+  display: inline-block;
+  width: 12px;
+  height: 2px;
+  margin-right: var(--space-5);
+  vertical-align: middle;
+  background: var(--color-brand-primary);
+}
+
+.legend[data-kind="potential"],
+.lines i[data-kind="potential"] {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--palette-silver-700) 0 4px,
+    transparent 4px 7px
+  );
+}
+
+.legend[data-kind="risk"] {
+  width: 2px;
+  height: 9px;
+  background: var(--color-text-secondary);
+}
+
+.lines {
+  position: relative;
+  grid-column: 2 / -1;
+  height: 9px;
+  margin-top: var(--space-4);
+}
+
+/* The rest of the scale, up to 100, as a plain grey line under the three marks. */
+.lines::before {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--color-border-strong);
+  transform: translateY(-50%);
+  content: "";
+}
+
+/* No hairlines between the forecast's rows, a little more air instead; the rank sits in the
+   middle of the row, beside both the name and the bar; the win chance in the brand colour, as its line. */
+.list.forecastList li {
+  padding: var(--space-10) 0;
+  border-bottom: 0;
+}
+
+.forecastList .rank {
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+
+.forecastList .forecastMetrics [data-strong] {
+  color: var(--color-brand-primary);
+}
+
+.lines i {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: 2px;
+  transform: translateY(-50%);
+}
+
+.lines i[data-kind="potential"] {
+  width: var(--potential, 0%);
+}
+
+.lines i[data-kind="win"] {
+  z-index: 1;
+  width: var(--share);
+  background: var(--color-brand-primary);
+}
+
+.lines i[data-kind="risk"] {
+  z-index: 2;
+  left: var(--risk, 0%);
+  width: 2px;
+  height: 9px;
+  background: var(--color-text-secondary);
+}
+
+.forecastMetrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  text-align: right;
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.forecastHeader .forecastMetrics {
+  color: var(--color-text-secondary);
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.forecastHeader .forecastMetrics > span {
+  white-space: nowrap;
+}
+
+.forecastMetrics [data-strong] {
+  color: var(--color-text-primary);
+}
+
+.list li[data-bar]::after {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: var(--share);
+  height: 1px;
+  background: var(--color-text-secondary);
+  content: "";
+}
+
+.rank {
+  color: var(--color-text-tertiary);
+  font-family: var(--font-family-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.name {
+  display: flex;
+  gap: var(--space-8);
+  align-items: baseline;
+  min-width: 0;
+}
+
+.name > a,
+.name > span {
+  flex: none;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name small {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.value {
+  display: flex;
+  gap: var(--space-10);
+  align-items: baseline;
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.value[data-strong],
+.value [data-strong] {
+  color: var(--color-text-primary);
+}
+
+.wins {
+  color: var(--color-result-winner-text);
+}
+
+/* Conditions History and Time Margins: a summary over the row per final. */
+.historyBlock {
+  display: grid;
+  gap: var(--space-20);
+  min-width: 0;
+}
+
+.conditionTally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-18);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conditionTally li {
+  display: flex;
+  gap: var(--space-8);
+  align-items: center;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+/* Time Margins' rows: second's and third's gaps side by side after the dots, second's the
+   brighter grey. */
+ol.marginRows li {
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+}
+
+.marginValues {
+  display: flex;
+  gap: var(--space-10);
+  white-space: nowrap;
+}
+
+.marginValues [data-place="2"] {
+  color: var(--color-text-secondary);
+}
+
+.marginValues [data-place="3"] {
+  color: var(--color-text-tertiary);
+}
+
+/* Time Margins' figures, four to a row. */
+.podiumFacts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-20) var(--space-24);
+  margin: 0;
+}
+
+.podiumFacts div {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.podiumFacts dt {
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+}
+
+.podiumFacts dd {
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text-primary);
+  font-family: var(--font-family-mono);
+  font-size: 18px;
+  font-weight: var(--font-weight-light);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .podiumFacts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* History Here: riders by editions, a dot per edition in medal colour. */
+.matrix {
+  display: grid;
+  font-size: 13px;
+}
+
+.matrixHead,
+.matrixRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(var(--editions), 28px) 48px;
+  align-items: center;
+}
+
+.matrixHead {
+  padding-bottom: var(--space-8);
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+  text-align: center;
+}
+
+.matrixHead > :first-child {
+  text-align: left;
+}
+
+.matrixHead > :last-child,
+.matrixTotal {
+  text-align: right;
+}
+
+.matrixRow {
+  min-height: 36px;
+}
+
+.matrixRow > [role="cell"] {
+  display: grid;
+  place-items: center;
+}
+
+.matrixName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.matrixRow > .matrixTotal {
+  display: block;
+  color: var(--color-text-primary);
+  font-family: var(--font-family-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border: var(--component-border-width) solid rgb(255 255 255 / 14%);
+  border-radius: 50%;
+}
+
+.dot[data-place="1"] {
+  background: var(--color-result-winner-text);
+  border-color: var(--color-result-winner-text);
+}
+
+.dot[data-place="2"] {
+  background: var(--color-podium-second-text);
+  border-color: var(--color-podium-second-text);
+}
+
+.dot[data-place="3"] {
+  background: var(--color-podium-third-text);
+  border-color: var(--color-podium-third-text);
+}
+
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .heroCard + .heroCard {
+    border-top: var(--component-border-width) solid var(--color-border-default);
+    border-left: 0;
+  }
+
+  /* No room for the notes after the names on a phone. */
+  .name small {
+    display: none;
+  }
+}
+
+/* History Here: one grid of riders by edition, the picked year's column lit, and under it the
+   picked edition's winner, conditions and time. */
+.history {
+  display: grid;
+  gap: var(--space-14);
+  min-width: 0;
+}
+
+.matrixYear {
+  padding: var(--space-3) 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.matrixYear:hover,
+.matrixYear:focus-visible {
+  color: var(--color-text-primary);
+}
+
+.matrixYear[aria-pressed="true"] {
+  border-bottom-color: var(--color-brand-primary);
+  color: var(--color-brand-primary);
+}
+
+.matrixRow > [data-selected] {
+  align-self: stretch;
+  background: rgb(255 255 255 / 4%);
+}
+
+.historyPick {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-12);
+  align-items: baseline;
+  margin: 0;
+  padding: var(--space-18) 0 var(--space-8);
+  border-top: var(--component-border-width) solid var(--color-border-default);
+  font-size: 13px;
+}
+
+.historyYear {
+  color: var(--color-brand-primary);
+  font-family: var(--font-family-mono);
+}
+
+/* The winner over the winning margin. */
+.historyWinner {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+.historyWinner > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.historyMargin {
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-mono);
+  font-size: 11px;
+  font-weight: var(--font-weight-regular);
+}
+
+.historyWinner small {
+  margin-left: var(--space-8);
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+  font-weight: var(--font-weight-regular);
+}

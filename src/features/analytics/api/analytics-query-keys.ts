@@ -4,3 +4,6 @@ export const roundProfileQueryKey = (
   category: string,
   roundId?: string,
 ) => ["home", "round-profile", { season, category, roundId }] as const;
+
+export const seasonInsightsQueryKey = (season: number, category: string) =>
+  ["analytics", "season-insights", { season, category }] as const;

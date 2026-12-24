@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { linkInductees } from "./api/get-hall-of-fame";
 import { hallOfFameInductees, hallOfFameRuns } from "./hall-of-fame-content";
+import { hallFacts } from "./gilt/hall-facts";
+import { riderDetails, runDetails } from "./hall-of-fame-details";
 import { formatInductionDate } from "./hall-of-fame-format";
 
 const inducted = (uciId: string, riderId: string, inductedOn: string) => ({
@@ -43,6 +45,14 @@ describe("Hall of Fame", () => {
       (item) => item.slug,
     );
     expect(new Set(slugs).size).toBe(slugs.length);
+  });
+
+  it("has figures and a full story for every exhibit", () => {
+    const riders = hallOfFameInductees.map((item) => item.slug);
+    const runs = hallOfFameRuns.map((item) => item.slug);
+    expect(Object.keys(riderDetails).sort()).toEqual([...riders].sort());
+    expect(Object.keys(runDetails).sort()).toEqual([...runs].sort());
+    expect(Object.keys(hallFacts).sort()).toEqual([...riders, ...runs].sort());
   });
 
   it("formats induction dates", () => {

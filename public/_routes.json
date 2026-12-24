@@ -1,5 +1,12 @@
 {
   "version": 1,
-  "include": ["/api", "/api/*"],
+  "include": [
+    "/api",
+    "/api/*",
+    "/riders/*",
+    "/results/rounds/*",
+    "/sitemap-rounds.xml",
+    "/sitemap-riders.xml"
+  ],
   "exclude": []
 }

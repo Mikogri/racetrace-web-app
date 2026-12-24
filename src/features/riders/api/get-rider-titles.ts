@@ -7,12 +7,26 @@ import { riderQueryKeys } from "./rider-query-keys";
 
 const STALE_TIME = 60 * 60 * 1000;
 
-/** Championship titles a rider can hold, most prestigious first. */
+/** Titles decided by one championship round, most prestigious first. */
 export const riderTitleKinds = ["world", "continental", "national"] as const;
-export type RiderTitleKind = (typeof riderTitleKinds)[number];
+type RoundTitleKind = (typeof riderTitleKinds)[number];
+/**
+ * Every title a rider can hold: the round titles plus the World Cup overall ("world_cup"), which
+ * ranks between the world and continental titles.
+ */
+export type RiderTitleKind = RoundTitleKind | "world_cup";
+const titleOrder: readonly RiderTitleKind[] = [
+  "world",
+  "world_cup",
+  "continental",
+  "national",
+];
+
+/** The World Cup overall title as the season insights name it. */
+const worldCupTitle = "World Cup Champion";
 
 /** Competition class code of the championship behind each title. */
-const titleClassCodes: Record<RiderTitleKind, readonly string[]> = {
+const titleClassCodes: Record<RoundTitleKind, readonly string[]> = {
   world: ["world_championship", "wch"],
   continental: ["continental_championship"],
   national: ["national_championship"],
@@ -20,7 +34,8 @@ const titleClassCodes: Record<RiderTitleKind, readonly string[]> = {
 
 export type RiderTitle = {
   kind: RiderTitleKind;
-  roundId: string;
+  /** The round that decided the title; null for the World Cup overall. */
+  roundId: string | null;
   season: number;
   category: string;
 };
@@ -39,8 +54,14 @@ const roundsSchema = z.object({
 });
 
 type ChampionshipRound = z.infer<typeof roundsSchema>["items"][number] & {
-  kind: RiderTitleKind;
+  kind: RoundTitleKind;
 };
+
+const seasonChampionsSchema = z.object({
+  champions: z.array(
+    z.object({ riderId: entityIdSchema, title: z.string(), kind: z.string() }),
+  ),
+});
 
 const finalResultsSchema = z.object({
   items: z.array(
@@ -58,6 +79,35 @@ const finalResultsSchema = z.object({
 function titleKindOf(classCode: string | null) {
   const code = classCode?.toLowerCase() ?? "";
   return riderTitleKinds.find((kind) => titleClassCodes[kind].includes(code));
+}
+
+/**
+ * The current World Cup overall champion of a category: the winner of this season's World Cup once
+ * it is complete, otherwise of last season's (from the season insights, which name a series
+ * champion only when its championship is complete).
+ */
+function useWorldCupChampion(category: string | null | undefined) {
+  return useQuery({
+    queryKey: [...riderQueryKeys.all, "world-cup-champion", category] as const,
+    enabled: Boolean(category),
+    staleTime: STALE_TIME,
+    queryFn: async ({ signal }) => {
+      const season = new Date().getFullYear();
+      for (const value of [season, season - 1]) {
+        const insights = await apiClient.get(
+          "/api/v1/analytics/season-insights",
+          seasonChampionsSchema,
+          { signal, query: { season: value, category } },
+        );
+        const champion = insights.champions.find(
+          (item) =>
+            item.kind === "series_champion" && item.title === worldCupTitle,
+        );
+        if (champion) return { riderId: champion.riderId, season: value };
+      }
+      return null;
+    },
+  });
 }
 
 /** Completed championship rounds of this and the previous season, newest first. */
@@ -99,7 +149,7 @@ function currentChampionships(
 ) {
   const country = countryCode?.toUpperCase() ?? null;
   const continent = continentOf(country);
-  const matches: Record<RiderTitleKind, (round: ChampionshipRound) => boolean> =
+  const matches: Record<RoundTitleKind, (round: ChampionshipRound) => boolean> =
     {
       world: () => true,
       continental: (round) =>
@@ -129,6 +179,7 @@ export function useRiderTitles(rider: {
 }): { titles: RiderTitle[]; isPending: boolean } {
   const rounds = useChampionshipRounds();
   const enabled = Boolean(rider.riderId && rider.category);
+  const worldCup = useWorldCupChampion(enabled ? rider.category : null);
   const championships = enabled
     ? currentChampionships(rounds.data ?? [], rider.countryCode)
     : [];
@@ -162,7 +213,7 @@ export function useRiderTitles(rider: {
       },
     })),
   });
-  const titles = championships.flatMap((round, index) =>
+  const roundTitles: RiderTitle[] = championships.flatMap((round, index) =>
     winners[index]?.data != null && winners[index]?.data === rider.riderId
       ? [
           {
@@ -174,10 +225,26 @@ export function useRiderTitles(rider: {
         ]
       : [],
   );
+  const worldCupTitles: RiderTitle[] =
+    worldCup.data && worldCup.data.riderId === rider.riderId
+      ? [
+          {
+            kind: "world_cup",
+            roundId: null,
+            season: worldCup.data.season,
+            category: rider.category ?? "",
+          },
+        ]
+      : [];
+  const titles = [...roundTitles, ...worldCupTitles].sort(
+    (a, b) => titleOrder.indexOf(a.kind) - titleOrder.indexOf(b.kind),
+  );
   return {
     titles,
     isPending:
       enabled &&
-      (rounds.isPending || winners.some((winner) => winner.isPending)),
+      (rounds.isPending ||
+        worldCup.isPending ||
+        winners.some((winner) => winner.isPending)),
   };
 }

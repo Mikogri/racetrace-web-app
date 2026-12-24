@@ -87,6 +87,7 @@ it.each([
 
 it.each([
   ["world", "champion"],
+  ["world_cup", "cup"],
   ["continental", "sapphire"],
   ["national", "sapphire"],
 ] as const)("uses the %s title for the card tier (%s)", (title, tier) => {

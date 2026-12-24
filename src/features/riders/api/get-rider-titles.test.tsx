@@ -49,6 +49,26 @@ beforeEach(() => {
         ),
       };
     }
+    if (path === "/api/v1/analytics/season-insights") {
+      // This season's World Cup is still running; last season's was won by rider 17.
+      return {
+        champions:
+          options?.query?.season === season - 1
+            ? [
+                {
+                  riderId: "17",
+                  title: "World Cup Champion",
+                  kind: "series_champion",
+                },
+                {
+                  riderId: "99",
+                  title: "World Champion",
+                  kind: "world_champion",
+                },
+              ]
+            : [],
+      };
+    }
     const roundId = /rounds\/(\d+)\/results/.exec(path)?.[1] ?? "";
     expect(options?.query).toMatchObject({ sessionType: "final" });
     return {
@@ -70,7 +90,7 @@ function wrapper({ children }: { children: ReactNode }) {
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
-it("finds world, continental and national titles from the latest editions", async () => {
+it("finds world, World Cup, continental and national titles from the latest editions", async () => {
   const { result } = renderHook(
     () =>
       useRiderTitles({
@@ -85,11 +105,16 @@ it("finds world, continental and national titles from the latest editions", asyn
   await waitFor(() =>
     expect(result.current.titles.map((title) => title.kind)).toEqual([
       "world",
+      "world_cup",
       "continental",
       "national",
     ]),
   );
-  expect(result.current.titles[1]).toMatchObject({ roundId: "4" });
+  expect(result.current.titles[1]).toMatchObject({
+    roundId: null,
+    season: season - 1,
+  });
+  expect(result.current.titles[2]).toMatchObject({ roundId: "4" });
 });
 
 it("gives no title for an older edition or another country", async () => {
@@ -103,6 +128,7 @@ it("gives no title for an older edition or another country", async () => {
     { wrapper },
   );
   await waitFor(() => expect(result.current.isPending).toBe(false));
-  expect(apiClient.get).toHaveBeenCalledTimes(4);
+  // Two seasons of rounds, two winners, two seasons of insights for the World Cup.
+  expect(apiClient.get).toHaveBeenCalledTimes(6);
   expect(result.current.titles).toEqual([]);
 });

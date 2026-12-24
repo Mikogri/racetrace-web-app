@@ -1,0 +1,311 @@
+/* ---------- Shared ---------- */
+.mutedMono {
+  color: var(--color-text-tertiary);
+  font-family: var(--font-family-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Countdown ---------- */
+/* The countdown (`round-countdown.tsx`): the days left and a strip of the wait's weeks, the race
+   week tall in the brand colour. */
+.weekStrip {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.stripHead {
+  display: flex;
+  gap: var(--space-8);
+  align-items: baseline;
+}
+
+.stripHead strong {
+  color: var(--color-text-primary);
+  font-family: var(--font-family-mono);
+  font-size: 34px;
+  font-weight: var(--font-weight-light);
+  line-height: 1;
+}
+
+.stripHead > span:nth-child(2) {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.stripHead .mutedMono {
+  margin-left: auto;
+}
+
+.strip {
+  display: flex;
+  gap: 2px;
+  align-items: flex-end;
+  height: 28px;
+}
+
+.strip i {
+  flex: 1;
+  height: 18px;
+  background: var(--color-border-strong);
+}
+
+.strip i[data-state="passed"] {
+  height: 10px;
+  background: var(--color-border-default);
+}
+
+.strip i[data-state="race"] {
+  height: 28px;
+  background: var(--color-brand-primary);
+}
+
+.stripLegend {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-8);
+  color: var(--color-text-tertiary);
+  font-family: var(--font-family-mono);
+  font-size: 10px;
+}
+
+/* ---------- Calendar ---------- */
+/* The season calendar (`season-calendar.tsx`): a column per month, a tile for every week of it. */
+.monthColumns {
+  display: grid;
+  grid-template-columns: repeat(var(--months, 6), minmax(0, 1fr));
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.monthColumns li {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+  min-width: 0;
+}
+
+.monthName {
+  padding-bottom: var(--space-4);
+  border-bottom: var(--component-border-width) solid var(--color-border-default);
+  color: var(--color-text-tertiary);
+  font-family: var(--font-family-mono);
+  font-size: 11px;
+}
+
+.chip {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-6);
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.04);
+  text-decoration: none;
+}
+
+.chip strong {
+  color: var(--color-text-primary);
+  font-family: var(--font-family-mono);
+  font-size: 13px;
+  font-weight: var(--font-weight-regular);
+}
+
+.chip span,
+.chip small {
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip small {
+  color: var(--color-text-tertiary);
+}
+
+.chip {
+  min-height: 62px;
+}
+
+.chip[aria-current] {
+  background: color-mix(in srgb, var(--color-brand-primary) 18%, transparent);
+}
+
+.chip[aria-current] strong,
+.chip[aria-current] span {
+  color: var(--color-brand-primary);
+}
+
+/* The season calendar: a week without a round, an empty tile with its Saturday's date. */
+.emptyChip {
+  display: grid;
+  min-height: 62px;
+  place-items: center;
+  border: 1px dashed var(--color-border-default);
+  border-radius: 4px;
+  color: var(--color-text-tertiary);
+  font-family: var(--font-family-mono);
+  font-size: 10px;
+  opacity: 0.6;
+}
+
+/* Conditions History (`ConditionsSection`): a row per final, newest first, its conditions as a
+   chip. */
+.conditions {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conditions li {
+  display: grid;
+  grid-template-columns: 44px 92px minmax(0, 1fr) auto;
+  column-gap: var(--space-10);
+  align-items: center;
+  padding: var(--space-8) 0;
+  border-bottom: var(--component-border-width) solid var(--color-border-default);
+}
+
+.conditions li:last-child {
+  border-bottom: 0;
+}
+
+.conditionYear,
+.conditionTime {
+  color: var(--color-text-tertiary);
+  font-family: var(--font-family-mono);
+  font-size: 12px;
+}
+
+/* Conditions as quiet grey chips, the same for every kind. */
+.conditionChip {
+  justify-self: start;
+  padding: var(--space-3) var(--space-8);
+  border: var(--component-border-width) solid var(--color-border-default);
+  border-radius: 999px;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}
+
+.conditionWinner {
+  overflow: hidden;
+  color: var(--color-text-primary);
+  font-size: 13px;
+  font-weight: var(--font-weight-light);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The countdown's label in the text font and a quiet grey, not the brand mono of the other cards. */
+.stripLabel {
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-sans);
+  font-size: 13px;
+}
+
+/* Time Margins (`MarginsSection`): second and third behind the winner on one gap scale, a
+   medal dot each. */
+.gapRows {
+  display: grid;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gapRows li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 56px;
+  column-gap: var(--space-12);
+  align-items: center;
+}
+
+.gapLine {
+  position: relative;
+  height: 12px;
+  margin-right: var(--space-6);
+}
+
+.gapLine::before {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--color-border-strong);
+  content: "";
+}
+
+.gapLine i {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-result-winner-text);
+  transform: translate(-50%, -50%);
+}
+
+.gapLine i[data-place="2"] {
+  background: var(--color-podium-second-text);
+}
+
+.gapLine i[data-place="3"] {
+  background: var(--color-podium-third-text);
+}
+
+/* ---------- Track (`track-facts.tsx`): a label and a value a row, split by hairlines ---------- */
+.factRows dt {
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+}
+
+.factRows {
+  display: grid;
+  margin: 0;
+}
+
+.factRows div {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: var(--space-12);
+  align-items: baseline;
+  padding: var(--space-12) 0;
+  border-bottom: var(--component-border-width) solid var(--color-border-default);
+}
+
+.factRows dd[data-numeric] {
+  font-family: var(--font-family-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.factRows div:last-child {
+  border-bottom: 0;
+}
+
+.factRows dd {
+  overflow: hidden;
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 13px;
+  font-weight: var(--font-weight-light);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.factCountry {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.factCountry img {
+  display: block;
+  width: 20px;
+  height: 15px;
+  border-radius: 2px;
+  object-fit: cover;
+}

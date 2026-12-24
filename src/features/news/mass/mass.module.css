@@ -1,0 +1,319 @@
+/* The rider weight figures: white for the lighter system, gold for the heavier one. */
+
+.panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-24);
+}
+
+.panel {
+  display: grid;
+  gap: var(--space-12);
+  align-content: start;
+  min-width: 0;
+}
+
+.panelTitle {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-family: var(--font-family-body);
+  font-size: 14px;
+}
+
+.panelTitle[data-tone="heavier"] {
+  color: var(--color-brand-primary);
+}
+
+.scene,
+.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.result {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-family: var(--font-family-body);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.result[data-warning="true"] {
+  color: #ff7a6b;
+}
+
+/* ---------- Bike and rider from the side ---------- */
+
+.tyre,
+.rim,
+.spoke,
+.frame,
+.limb,
+.shoe,
+.peak {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tyre {
+  stroke: rgb(255 255 255 / 30%);
+  stroke-width: 50;
+}
+
+.rim {
+  stroke: rgb(255 255 255 / 30%);
+  stroke-width: 10;
+}
+
+.spoke {
+  stroke: rgb(255 255 255 / 14%);
+  stroke-width: 10;
+}
+
+.frame {
+  stroke: rgb(255 255 255 / 60%);
+  stroke-width: 34;
+}
+
+.rider {
+  color: var(--color-text-primary);
+}
+
+.rider[data-tone="heavier"] {
+  color: var(--color-brand-primary);
+}
+
+.limb {
+  stroke: currentColor;
+}
+
+.shoe {
+  stroke: currentColor;
+  stroke-width: 60;
+}
+
+.helmet {
+  fill: currentColor;
+}
+
+.peak {
+  stroke: currentColor;
+  stroke-width: 34;
+}
+
+.groundLine {
+  stroke: rgb(255 255 255 / 45%);
+  stroke-width: 12;
+}
+
+.groundTick {
+  stroke: rgb(255 255 255 / 22%);
+  stroke-width: 12;
+}
+
+.arrow {
+  fill: none;
+  stroke: #b4b4b2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 26;
+}
+
+.arrow[data-tone="resist"] {
+  stroke: #7797d2;
+}
+
+/* ---------- Lanes ---------- */
+
+.lane {
+  stroke: rgb(255 255 255 / 28%);
+  stroke-width: 1.5;
+}
+
+.trail {
+  stroke: var(--color-text-primary);
+  stroke-width: 3;
+}
+
+.trail[data-tone="heavier"] {
+  stroke: var(--color-brand-primary);
+}
+
+.marker {
+  stroke: rgb(255 255 255 / 60%);
+  stroke-dasharray: 4 4;
+  stroke-width: 1.5;
+}
+
+/* ---------- Chart ---------- */
+
+.chartTitle {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-body);
+  font-size: 12px;
+}
+
+.grid {
+  stroke: var(--color-border-subtle);
+  stroke-width: 1;
+}
+
+.tick {
+  fill: var(--color-text-secondary);
+  font-family: var(--font-family-body);
+  font-size: 13px;
+}
+
+.curve {
+  fill: none;
+  stroke: var(--color-text-primary);
+  stroke-linejoin: round;
+  stroke-width: 2.4;
+}
+
+.curve[data-tone="heavier"] {
+  stroke: var(--color-brand-primary);
+}
+
+.point {
+  fill: var(--color-text-primary);
+}
+
+.point[data-tone="heavier"] {
+  fill: var(--color-brand-primary);
+}
+
+/* ---------- Bars ---------- */
+
+.bars {
+  display: grid;
+  gap: var(--space-15);
+}
+
+.bar p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-12);
+  justify-content: space-between;
+  margin: 0 0 var(--space-5);
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-body);
+  font-size: 13px;
+}
+
+.barValue {
+  color: var(--color-text-primary);
+  font-family: var(--font-family-data);
+  font-variant-numeric: tabular-nums;
+}
+
+.barTrack {
+  height: 10px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 7%);
+  border-radius: 2px;
+}
+
+.barTrack span {
+  display: block;
+  height: 100%;
+  background: var(--color-text-primary);
+  transform-origin: left;
+}
+
+.barTrack span[data-tone="heavier"] {
+  background: var(--color-brand-primary);
+}
+
+.barTrack span[data-tone="limit"] {
+  background: rgb(255 255 255 / 34%);
+}
+
+/* ---------- Corner from above ---------- */
+
+.trailBed {
+  fill: none;
+  stroke: rgb(255 255 255 / 8%);
+}
+
+.idealLine {
+  fill: none;
+  stroke: rgb(255 255 255 / 38%);
+  stroke-dasharray: 3 3;
+  stroke-width: 0.9;
+}
+
+.centre {
+  fill: rgb(255 255 255 / 45%);
+}
+
+.sideForce {
+  fill: none;
+  stroke: var(--color-text-primary);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.sideForce[data-tone="heavier"] {
+  stroke: var(--color-brand-primary);
+}
+
+.missing {
+  stroke: #ff7a6b;
+  stroke-dasharray: 3 2.4;
+  stroke-width: 2;
+}
+
+.fromAbove {
+  fill: var(--color-text-primary);
+}
+
+.fromAbove[data-tone="heavier"] {
+  fill: var(--color-brand-primary);
+}
+
+.topWheel,
+.topBars {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.topWheel {
+  stroke: #8a8a88;
+  stroke-width: 3.4;
+}
+
+.topBars {
+  stroke: #b4b4b2;
+  stroke-width: 1.8;
+}
+
+.topArms {
+  fill: none;
+  stroke: var(--color-text-primary);
+  stroke-linecap: round;
+  stroke-width: 3.2;
+}
+
+.fromAbove[data-tone="heavier"] .topArms {
+  stroke: var(--color-brand-primary);
+}
+
+.topHelmet {
+  stroke: var(--color-surface-page);
+  stroke-width: 1.4;
+}
+
+@media (max-width: 760px) {
+  .panels {
+    gap: var(--space-15) var(--space-12);
+  }
+
+  .tick {
+    font-size: 24px;
+  }
+}

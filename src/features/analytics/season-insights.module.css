@@ -1,0 +1,1143 @@
+/* Season Analytics: titles, championship battle, round comparisons, field spread, sector map. */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-10) var(--space-14);
+  align-items: center;
+  padding: var(--space-10) var(--space-14);
+  border-bottom: var(--component-border-width) solid var(--color-border-default);
+}
+
+/* A rider's name as in the tables (rider-cell): no underline until hover or focus. */
+.rider {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--color-text-primary);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-control);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+  transition: color var(--component-transition-control);
+}
+
+.rider::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  content: "";
+  background: currentColor;
+  opacity: 0;
+  transition: opacity var(--component-transition-control);
+}
+
+.rider:hover,
+.rider:focus-visible {
+  color: var(--color-text-summary);
+}
+
+.rider:hover::after,
+.rider:focus-visible::after {
+  opacity: 1;
+}
+
+.rider:focus-visible {
+  border-radius: var(--radius-control);
+  outline: var(--component-border-width) solid var(--color-brand-soft);
+  outline-offset: 3px;
+}
+
+/* A round in a list: never underlined, brighter on hover. */
+.roundLink {
+  color: var(--color-text-summary);
+  text-decoration: none;
+  transition: color var(--component-transition-control);
+}
+
+.roundLink:hover,
+.roundLink:focus-visible {
+  color: var(--color-text-primary);
+}
+
+.roundLink:focus-visible {
+  border-radius: var(--radius-control);
+  outline: var(--component-border-width) solid var(--color-brand-soft);
+  outline-offset: -1px;
+}
+
+.roundCode {
+  margin-right: var(--space-6);
+  color: var(--color-text-tertiary);
+  font-family: var(--font-family-data);
+  font-size: var(--font-size-caption);
+}
+
+.roundCell {
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Season titles: gold for a championship, the UCI rainbow for the world champion. */
+.titles {
+  --uci-rainbow:
+    #0a6fd0 0 20%, #e32b2b 20% 40%, #1b1b1b 40% 60%, #f6cf1d 60% 80%,
+    #1f9d55 80% 100%;
+  --gold-sheen: #8a6410, #d4a017 30%, #fff1b8 50%, #d4a017 70%, #8a6410;
+  /* The World Cup champion's sash, across the band: metallic gold piping on both edges, a thin
+     dark line, then an even violet with only a faint sheen down the middle. */
+  --gold-violet:
+    #9c7016 0, #f6d77e 4.5%, #c4932a 9%, #9c7016 11.4%, #2a1046 11.5% 12.5%,
+    #7440bd 12.6%, #804acb 30%, #8d5ad6 50%, #804acb 70%, #7440bd 87.4%,
+    #2a1046 87.5% 88.5%, #9c7016 88.6%, #c4932a 91%, #f6d77e 95.5%, #9c7016 100%;
+
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  overflow: hidden;
+  border: var(--component-border-width) solid var(--color-border-default);
+  border-radius: var(--radius-panel);
+}
+
+.title {
+  position: relative;
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-14) 96px var(--space-14) var(--space-20);
+  overflow: hidden;
+}
+
+.title + .title {
+  border-left: var(--component-border-width) solid var(--color-border-default);
+}
+
+/* The bar on the left, with light running along it (hidden for now). */
+.title::before {
+  display: none;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  content: "";
+  background: linear-gradient(180deg, var(--gold-sheen));
+  background-size: 100% 300%;
+  box-shadow: 0 0 12px rgb(212 160 23 / 45%);
+  animation: title-sheen 4s linear infinite;
+}
+
+.title[data-kind="world_champion"]::before {
+  background:
+    linear-gradient(
+      180deg,
+      transparent 0 35%,
+      rgb(255 255 255 / 55%) 50%,
+      transparent 65% 100%
+    ),
+    linear-gradient(180deg, var(--uci-rainbow));
+  background-size:
+    100% 300%,
+    100% 100%;
+  box-shadow: 0 0 12px rgb(120 160 255 / 30%);
+}
+
+.titleLabel {
+  color: var(--palette-gold-500);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-caption);
+}
+
+.title[data-kind="world_champion"] .titleLabel {
+  color: rgb(240 72 64);
+  text-shadow: 0 0 10px rgb(240 72 64 / 35%);
+}
+
+.titleName {
+  justify-self: start;
+  font-size: 18px;
+  font-weight: var(--font-weight-medium);
+}
+
+.titleMeta {
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-caption);
+}
+
+/* The world champion's backdrop: the continents as dark grey dots on the right, behind the
+   text and the sash. */
+.titleWorld {
+  position: absolute;
+  /* Europe sits mid-height, left of the sash; the map fades out towards the text. */
+  z-index: 0;
+  top: -7px;
+  right: -172px;
+  width: 700px;
+  max-width: none;
+  height: auto;
+  mask-image: linear-gradient(90deg, transparent 30%, #000 58%);
+  pointer-events: none;
+}
+
+.titleWorld circle {
+  fill: #404040;
+}
+
+/* Behind a series title, as the world champion's map: chevrons in one dark grey on the right, under the sash, fading out towards the text. */
+.titleMotif {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  mask-image: linear-gradient(90deg, transparent 30%, #000 58%);
+  pointer-events: none;
+}
+
+.titleMotif path {
+  fill: none;
+  stroke: #333;
+  stroke-width: 1;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The named switch that shows or hides the backdrops. */
+.patternSwitch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-12);
+  align-items: center;
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-body);
+  font-size: 13px;
+}
+
+.title > :not(.titleWorld, .titleMotif, .titleStripes) {
+  position: relative;
+  z-index: 1;
+}
+
+.titleStripes {
+  z-index: 1;
+}
+
+/* An angled sash on the right, as on the rider cards: jersey bands for the world champion, gold
+   for a championship winner. Layers, top to bottom: a woven texture (fine threads both ways), a
+   rounded light falloff across the band (dark edges, a soft highlight) so it reads as cloth with
+   depth, a moving sheen for the gold, then the colours. A drop shadow lifts it off the card. */
+.titleStripes {
+  --weave:
+    repeating-linear-gradient(
+      0deg,
+      rgb(255 255 255 / 9%) 0 1px,
+      transparent 1px 3px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgb(0 0 0 / 18%) 0 1px,
+      transparent 1px 3px
+    );
+  --cloth-light: linear-gradient(
+    90deg,
+    rgb(0 0 0 / 55%) 0%,
+    rgb(0 0 0 / 10%) 22%,
+    rgb(255 255 255 / 22%) 42%,
+    rgb(255 255 255 / 6%) 58%,
+    rgb(0 0 0 / 20%) 78%,
+    rgb(0 0 0 / 60%) 100%
+  );
+
+  position: absolute;
+  top: -40%;
+  right: 34px;
+  width: 30px;
+  height: 180%;
+  position: absolute;
+  top: -40%;
+  right: 34px;
+  width: 30px;
+  height: 180%;
+  background:
+    var(--weave), var(--cloth-light), linear-gradient(90deg, var(--gold-violet));
+  border-radius: 2px;
+  filter: drop-shadow(-4px 3px 6px rgb(0 0 0 / 55%));
+  opacity: 0.95;
+  transform: perspective(240px) rotateY(-18deg) rotate(24deg);
+  pointer-events: none;
+}
+
+/* The World Cup champion's sash: no white across it. The shading only rounds the violet
+   slightly (a touch darker by the piping), so the gold stays bright and clean; a finer weave keeps it calm. */
+.title:not([data-kind="world_champion"]) .titleStripes {
+  --weave:
+    repeating-linear-gradient(
+      0deg,
+      rgb(255 255 255 / 5%) 0 1px,
+      transparent 1px 3px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgb(0 0 0 / 10%) 0 1px,
+      transparent 1px 3px
+    );
+  --cloth-light: linear-gradient(
+    90deg,
+    transparent 0 12%,
+    rgb(0 0 0 / 14%) 12%,
+    rgb(0 0 0 / 0%) 26% 74%,
+    rgb(0 0 0 / 14%) 88%,
+    transparent 88% 100%
+  );
+
+  width: 34px;
+}
+
+.title[data-kind="world_champion"] .titleStripes {
+  width: 34px;
+  background:
+    var(--weave), var(--cloth-light), linear-gradient(90deg, var(--uci-rainbow));
+  background-size: auto;
+  filter: drop-shadow(-4px 3px 6px rgb(0 0 0 / 55%));
+  animation: none;
+}
+
+@keyframes title-sheen {
+  from {
+    background-position: 0 100%;
+  }
+
+  to {
+    background-position: 0 -200%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bars li,
+  .board,
+  .tile,
+  .barTrack span {
+    transition: none;
+  }
+
+  .title::before,
+  .titleStripes {
+    animation: none;
+  }
+}
+
+/* Chart parts */
+.grid {
+  stroke: var(--color-border-default);
+  stroke-opacity: 0.6;
+  stroke-dasharray: 1.5 4;
+}
+
+.tick {
+  fill: var(--color-text-tertiary);
+  font-family: var(--font-family-data);
+  font-size: var(--font-size-caption);
+}
+
+.chartNote {
+  fill: var(--palette-gold-500);
+  font-family: var(--font-family-data);
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+/* Championship battle */
+.battle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
+}
+
+.battleChart path {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.battleChart {
+  height: 320px;
+  min-width: 0;
+  padding: 0 0 var(--space-6);
+}
+
+.battleLegend {
+  display: grid;
+  align-content: center;
+  gap: 0;
+  margin: 0;
+  padding: 0 var(--space-18);
+  border-left: var(--component-border-width) solid var(--color-border-default);
+  list-style: none;
+}
+
+/* Rows of two values divided by hairlines, as the metrics on a round's Analytics tab. */
+.battleLegend li {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  column-gap: var(--space-10);
+  row-gap: var(--space-3);
+  align-items: center;
+  padding-block: var(--space-10);
+  border-bottom: var(--component-border-width) solid var(--color-border-default);
+}
+
+.legendTotal {
+  color: var(--color-text-primary);
+  font-family: var(--font-family-data);
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-light);
+}
+
+.legendStatus {
+  grid-column: 2 / -1;
+  color: var(--color-text-tertiary);
+  font-family: var(--font-family-body);
+  font-size: 12px;
+}
+
+.legendStatus[data-world] {
+  color: var(--color-text-secondary);
+}
+
+.legendStatus[data-champion] {
+  color: var(--palette-gold-500);
+}
+
+.swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* Competitiveness bars */
+.bars {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bars li {
+  display: grid;
+  grid-template-columns: minmax(110px, 1fr) minmax(60px, 1.4fr) 52px;
+  column-gap: var(--space-10);
+  row-gap: var(--space-3);
+  align-items: center;
+  padding-block: var(--space-8);
+  border-bottom: var(--component-border-width) solid var(--color-border-default);
+  font-size: 13px;
+}
+
+.barLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Hovering a row lights it, brightens its bar and steps the other rows back, as the candles do. */
+.bars li {
+  transition:
+    opacity 150ms ease-out,
+    background-color 150ms ease-out;
+}
+
+.bars:hover li:not(:hover) {
+  opacity: 0.45;
+}
+
+.bars li:hover {
+  background: color-mix(in srgb, var(--color-text-primary) 4%, transparent);
+}
+
+.bars li > :nth-child(2) {
+  display: block;
+  min-width: 0;
+}
+
+.bars li:hover .barTrack span {
+  filter: brightness(1.2);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--bar-color) 70%, transparent);
+}
+
+.barTrack {
+  display: block;
+  cursor: default;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--color-border-subtle);
+}
+
+.barTrack span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--bar-color);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--bar-color) 45%, transparent);
+  transition:
+    width 450ms ease-out,
+    filter 150ms ease-out,
+    box-shadow 150ms ease-out;
+}
+
+.barValue {
+  color: var(--color-text-primary);
+  font-family: var(--font-family-data);
+  font-size: var(--font-size-caption);
+  text-align: right;
+}
+
+/* Field spread */
+.spread {
+  display: grid;
+  gap: var(--space-10);
+  padding: var(--space-14);
+}
+
+.spreadChart {
+  height: 280px;
+  min-width: 0;
+}
+
+.roundKey {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6) var(--space-14);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-data);
+  font-size: var(--font-size-caption);
+}
+
+.roundKey li {
+  display: inline-flex;
+  gap: var(--space-6);
+  align-items: center;
+  cursor: default;
+}
+
+.keyLine {
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+}
+
+/* Sector impact map: tiles in the look of the sector cells in the results. */
+/* Fills its section, so the map is as tall as the chart beside it. */
+.sectorMap {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--space-14);
+  overflow-x: auto;
+}
+
+.sectorGrid {
+  display: grid;
+  grid-template-rows: auto;
+  grid-auto-rows: minmax(22px, 1fr);
+  gap: 0;
+  min-width: 300px;
+}
+
+.gridRow {
+  display: contents;
+}
+
+.gridHead,
+.gridRound {
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-data);
+  font-size: var(--font-size-caption);
+}
+
+/* Column labels such as “S1F” run upwards so narrow columns stay readable. */
+.gridHead {
+  /* Turned half a circle, so the top padding is the gap above the tiles. */
+  padding-top: var(--space-8);
+  font-size: 10px;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  justify-self: center;
+}
+
+.gridRound {
+  align-self: center;
+}
+
+.tileCell {
+  display: block;
+  min-width: 0;
+}
+
+.tileCell > span {
+  display: block;
+  height: 100%;
+}
+
+/* One colour, the violet of the fastest sector in the results; the level only sets how opaque
+   it is. */
+.tile,
+.levelSwatch {
+  background: rgb(186 128 224 / 6%);
+}
+
+.tile {
+  transition: background-color 400ms ease-out;
+  box-sizing: border-box;
+  display: block;
+  height: 100%;
+  min-height: 22px;
+  border-radius: 0;
+  outline-offset: 1px;
+}
+
+.tile[data-level="1"],
+.levelSwatch[data-level="1"] {
+  background: rgb(186 128 224 / 20%);
+}
+
+.tile[data-level="2"],
+.levelSwatch[data-level="2"] {
+  background: rgb(186 128 224 / 38%);
+}
+
+.tile[data-level="3"],
+.levelSwatch[data-level="3"] {
+  background: rgb(186 128 224 / 60%);
+}
+
+.tile[data-level="4"],
+.levelSwatch[data-level="4"] {
+  background: rgb(186 128 224 / 88%);
+}
+
+/* The season's highest sector, framed. */
+.tile[data-top] {
+  position: relative;
+  z-index: 1;
+  outline: 1.5px solid var(--color-text-primary);
+  outline-offset: -1.5px;
+}
+
+.tile:hover,
+.tile:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 1px solid rgb(255 255 255 / 75%);
+  outline-offset: -1px;
+}
+
+.tile[data-missing] {
+  background: transparent;
+}
+
+.mapFooter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-10) var(--space-24);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6) var(--space-14);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-data);
+  font-size: var(--font-size-caption);
+}
+
+.levels li {
+  display: inline-flex;
+  gap: var(--space-6);
+  align-items: center;
+}
+
+.levelSwatch {
+  width: 14px;
+  height: 10px;
+  border-radius: 1px;
+}
+
+.extremes {
+  display: flex;
+  gap: var(--space-24);
+  margin: 0;
+  font-family: var(--font-family-data);
+  font-size: var(--font-size-caption);
+}
+
+.extremes div {
+  display: flex;
+  gap: var(--space-6);
+}
+
+.extremes dt {
+  color: var(--color-text-tertiary);
+}
+
+.extremes dd {
+  margin: 0;
+  color: var(--color-text-primary);
+}
+
+@media (max-width: 899px) {
+  .battle {
+    grid-template-columns: 1fr;
+  }
+
+  .battleLegend {
+    border-top: var(--component-border-width) solid var(--color-border-default);
+    border-left: 0;
+  }
+}
+
+/* Final vs pre-final change, by the zero line. */
+.swingLabel {
+  fill: var(--color-text-secondary);
+  font-family: var(--font-family-data);
+  font-size: 11px;
+}
+
+.swingLabel[data-direction="up"] {
+  fill: var(--color-status-success);
+}
+
+.swingLabel[data-direction="down"] {
+  fill: var(--color-status-error);
+}
+
+/* Peak Performance: the rider-page scatter chart inside the panel grid. */
+.scatterChart h2 {
+  display: none;
+}
+
+/* The whole page in one frame, as a round's Analytics tab: rows of one section or two side by
+   side, divided by hairlines. */
+.board {
+  transition: opacity 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  border: var(--component-border-width) solid var(--color-border-default);
+  border-bottom: 0;
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+}
+
+/* As a round's Analytics tab, the frame runs down to the footer. */
+.page {
+  padding-bottom: 0;
+}
+
+/* Two classes deep, so a section's own `border: 0` cannot drop the hairlines. */
+.board > :nth-child(n + 2) {
+  border-top: var(--component-border-width) solid var(--color-border-default);
+}
+
+/* Section titles as on a round's Analytics tab (`round-race-sections.module.css`). */
+.board h2 {
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-data);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  line-height: 18px;
+}
+
+.board .titles {
+  border: 0;
+  border-radius: 0;
+}
+
+.board .titles + * {
+  border-top: var(--component-border-width) solid var(--color-border-default);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 0;
+}
+
+.board .pair > :nth-child(n + 2) {
+  border-left: var(--component-border-width) solid var(--color-border-default);
+}
+
+@media (max-width: 760px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .board .pair > :nth-child(n + 2) {
+    border-top: var(--component-border-width) solid var(--color-border-default);
+    border-left: 0;
+  }
+}
+
+.leadChart {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.averageSwatch {
+  display: inline-block;
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+}
+
+/* The MA line glows a little, so it reads over the candles. */
+:global(.recharts-area-curve).averageLine,
+.averageLine :global(.recharts-area-curve) {
+  filter: drop-shadow(0 0 2px rgb(212 160 23 / 40%));
+}
+
+/* Points by Country: a world map shaded by points, the leading countries beside it. */
+.countryLayout {
+  --map-land: color-mix(in srgb, var(--color-text-primary) 7%, transparent);
+  /* The top of the map's scale (`heatColor`), for the glow and the key. */
+  --map-hot: rgb(110 255 150);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
+  gap: var(--space-24);
+  align-items: start;
+}
+
+.countryMap {
+  display: grid;
+  gap: var(--space-10);
+  min-width: 0;
+}
+
+.worldMap {
+  position: relative;
+  min-width: 0;
+}
+
+.worldMap svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.mapCountry {
+  fill: var(--map-land);
+  stroke: var(--color-surface-page);
+  stroke-width: 0.5;
+  transition:
+    fill 450ms ease-out,
+    opacity 150ms ease-out;
+}
+
+.mapCountry[data-scored] {
+  fill: var(--fill);
+  cursor: pointer;
+  outline: none;
+}
+
+.worldMap svg:has([data-active]) .mapCountry[data-scored]:not([data-active]) {
+  opacity: 0.55;
+}
+
+.mapCountry[data-active],
+.mapCountry[data-scored]:focus-visible {
+  stroke: var(--color-text-primary);
+  stroke-width: 1;
+  filter: drop-shadow(
+    0 0 6px color-mix(in srgb, var(--map-hot) 55%, transparent)
+  );
+}
+
+.mapLoading {
+  aspect-ratio: 960 / 467;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-text-primary) 4%, transparent);
+}
+
+.mapFallback {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.mapLegend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-data);
+  font-size: 12px;
+}
+
+.mapLegendRamp {
+  width: 140px;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(
+    90deg,
+    rgb(110 22 32),
+    rgb(214 64 58) 30%,
+    rgb(30 104 56) 45%,
+    var(--map-hot)
+  );
+}
+
+/* Points Lost: the selected rider round by round, the riders who lost the most beside. */
+.lostLayout {
+  --map-land: color-mix(in srgb, var(--color-text-primary) 7%, transparent);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
+  gap: var(--space-24);
+  align-items: start;
+}
+
+.lostDetail {
+  display: grid;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+.lostHeader {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+
+.lostWho {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+}
+
+.lostWho > a {
+  font-size: 18px;
+  font-weight: var(--font-weight-medium);
+}
+
+/* In the same font as the rider's name above. */
+.lostMeta {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+/* The standings place, now and without the losses, beside the total: one small muted figure,
+   the points in its tooltip. */
+.lostFigures {
+  display: flex;
+  gap: var(--space-14);
+  align-items: baseline;
+}
+
+.lostStanding {
+  color: var(--color-text-tertiary);
+  font-family: var(--font-family-data);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.lostStanding strong {
+  color: var(--color-text-secondary);
+  font-weight: inherit;
+}
+
+.lostTotal {
+  color: var(--color-status-error);
+  font-family: var(--font-family-data);
+  font-size: 32px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.lostTotal span {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.lostChart {
+  position: relative;
+  height: 260px;
+}
+
+.lostKey {
+  display: flex;
+  gap: var(--space-14);
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-data);
+  font-size: var(--font-size-caption);
+}
+
+.lostKey span::before {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: var(--space-5);
+  border-radius: 2px;
+  background: var(--color-status-success);
+  content: "";
+}
+
+.lostKey span[data-kind="lost"]::before {
+  background: var(--color-status-error);
+}
+
+/* The leader's bars beside: violet scored under pale violet lost. */
+.lostKey span[data-kind="leader"]::before {
+  background: linear-gradient(180deg, #dcc6ff 50%, #8d5ad6 50%);
+}
+
+.lostList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lostList li {
+  border-bottom: var(--component-border-width) solid var(--color-border-default);
+}
+
+.lostList li:last-child {
+  border-bottom: 0;
+}
+
+.lostList button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  column-gap: var(--space-10);
+  row-gap: var(--space-5);
+  align-items: center;
+  padding: var(--space-7) var(--space-6);
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  opacity: 0.6;
+  transition:
+    opacity 150ms ease-out,
+    background 150ms ease-out;
+}
+
+.lostList button:hover,
+.lostList button[aria-pressed="true"] {
+  opacity: 1;
+}
+
+.lostList button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--color-text-primary) 5%, transparent);
+}
+
+.lostBar {
+  grid-column: 2 / -1;
+  height: 4px;
+  border-radius: 2px;
+  background:
+    linear-gradient(
+      90deg,
+      var(--color-status-error) var(--share),
+      transparent var(--share)
+    ),
+    var(--map-land);
+  transition: background 450ms ease-out;
+}
+
+@media (max-width: 900px) {
+  .lostLayout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.countryList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.countryList li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  column-gap: var(--space-10);
+  row-gap: var(--space-5);
+  align-items: center;
+  padding-block: var(--space-7);
+  border-bottom: var(--component-border-width) solid var(--color-border-default);
+  font-size: 13px;
+}
+
+.countryList li:last-child {
+  border-bottom: 0;
+}
+
+.countryRank {
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-data);
+  font-size: 12px;
+}
+
+.countryName {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.countryCode {
+  margin-right: var(--space-6);
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-data);
+  font-size: 12px;
+}
+
+.countryValue {
+  font-family: var(--font-family-data);
+  font-variant-numeric: tabular-nums;
+}
+
+.countryBar {
+  grid-column: 2 / -1;
+  height: 4px;
+  border-radius: 2px;
+  background:
+    linear-gradient(90deg, var(--fill) var(--share), transparent var(--share)),
+    var(--map-land);
+  transition: background 450ms ease-out;
+}
+
+@media (max-width: 900px) {
+  .countryLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mapCountry,
+  .countryBar {
+    transition: none;
+  }
+}

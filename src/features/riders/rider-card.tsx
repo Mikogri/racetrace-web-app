@@ -25,11 +25,13 @@ const ratings = [
 ] as const;
 
 /**
- * Card tier: the current world champion gets the white-gold rainbow card whatever the rating; otherwise
- * by overall, 95+ legend (violet), 90-94 ruby (red), below 90 or none sapphire (blue).
+ * Card tier: the current world champion gets the white-gold rainbow card and the current World Cup
+ * overall champion the gold-violet card, whatever the rating; otherwise by overall, 95+ legend
+ * (violet), 90-94 ruby (red), below 90 or none sapphire (blue).
  */
 const tiers = {
   champion: { min: Infinity, tint: "#f1ead8" },
+  cup: { min: Infinity, tint: "#7a4ac4" },
   legend: { min: 95, tint: "#9a76e8" },
   ruby: { min: 90, tint: "#3d3436" },
   sapphire: { min: -Infinity, tint: "#7f9fd0" },
@@ -41,8 +43,9 @@ function riderCardTier(
   overall: number | null | undefined,
   title: RiderTitleKind | undefined,
 ): RiderCardTier {
-  // Only the world title has its own card so far; continental and national titles fall back to the rating.
+  // The world and World Cup titles have their own cards; continental and national fall back to the rating.
   if (title === "world") return "champion";
+  if (title === "world_cup") return "cup";
   const value = overall ?? 0;
   if (value >= tiers.legend.min) return "legend";
   if (value >= tiers.ruby.min) return "ruby";
@@ -75,7 +78,10 @@ export function RiderCard({
   photo?: string | undefined;
   /** Seeds the background pattern (the rider id), so each rider always gets the same one. */
   seed?: string | undefined;
-  /** Most prestigious current championship title (`useRiderTitles`); "world" gets the rainbow card. */
+  /**
+   * Most prestigious current championship title (`useRiderTitles`); "world" gets the rainbow card,
+   * "world_cup" the gold-violet one.
+   */
   title?: RiderTitleKind | undefined;
   /** Rider's country under the skill stars: three-letter code and the flagcdn code for the flag. */
   country?: { code: string; flag?: string | undefined } | undefined;

@@ -6,6 +6,7 @@ import { routes } from "../../../config/routes";
 import { formatCountryName } from "../../../utils/countries";
 import { EventClassBadge } from "../../../components/data-display/event-class-badge";
 import { normalizeDisplayName } from "../../../utils/display-name";
+import { formatOneDecimal } from "../../../utils/formatters";
 import type { HomePrediction } from "../api/get-home-data";
 import styles from "../../../components/analytics/home-sections.module.css";
 import {
@@ -34,13 +35,13 @@ export function PodiumPredictorSection({
   return (
     <div className={styles.sectionBlock}>
       <SectionHeader
-        title="Podium Predictor"
+        title="Win Predictor"
         meta={[
           classCode(round),
           `Round ${round?.roundNumber ?? "--"}`,
           `${round?.trackName ?? round?.venueName ?? "--"}, ${formatCountryName(round?.countryCode)}`,
         ]}
-        description="Predict podium for the next round."
+        description="Predict the winner of the next round."
       />
       <Panel className={`${styles.homePanel} ${styles.podiumPredictorPanel}`}>
         <div className={styles.lastResultsText}>
@@ -54,7 +55,7 @@ export function PodiumPredictorSection({
             />
           </div>
           <span className={styles.lastResultsDate}>
-            Higher means more likely to get on podium
+            Potential · Risk · Win probability
           </span>
         </div>
         <CategorySelector
@@ -86,7 +87,7 @@ export function PodiumPredictorSection({
             items.slice(0, 10).map((item) => {
               const probability = Math.min(
                 100,
-                Math.max(0, item.podiumProbability),
+                Math.max(0, item.winProbability),
               );
               return (
                 <div className={styles.podiumItem} key={item.riderId}>
@@ -106,21 +107,38 @@ export function PodiumPredictorSection({
                       </small>
                     </span>
                   </div>
-                  <div
-                    className={styles.podiumProgressTrack}
-                    role="progressbar"
-                    aria-label={`${item.fullName} podium probability`}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={probability}
-                    style={
-                      {
-                        "--podium-progress": `${probability}%`,
-                      } as CSSProperties
-                    }
-                  >
-                    <span />
-                    <i aria-hidden="true" />
+                  <div className={styles.winPrediction}>
+                    <div className={styles.winPredictionValues}>
+                      <span title="Potential">
+                        {item.potential == null
+                          ? "--"
+                          : formatOneDecimal(item.potential)}
+                      </span>
+                      <span title="Risk">
+                        {item.risk == null
+                          ? "--"
+                          : `${formatOneDecimal(item.risk)}%`}
+                      </span>
+                      <strong title="Win probability">
+                        {formatOneDecimal(probability)}%
+                      </strong>
+                    </div>
+                    <div
+                      className={styles.podiumProgressTrack}
+                      role="progressbar"
+                      aria-label={`${item.fullName} win probability`}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={probability}
+                      style={
+                        {
+                          "--podium-progress": `${probability}%`,
+                        } as CSSProperties
+                      }
+                    >
+                      <span />
+                      <i aria-hidden="true" />
+                    </div>
                   </div>
                 </div>
               );

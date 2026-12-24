@@ -21,8 +21,6 @@ import {
 import { Pagination } from "../../components/navigation/pagination";
 import { BackButton } from "../../components/navigation/back-button";
 import { SegmentedControl } from "../../components/navigation/segmented-control";
-import { RiderLink } from "../../components/navigation/rider-navigation";
-import { AppTooltip } from "../../components/overlays/tooltip";
 import { SummaryBanner } from "../../components/ui/panel";
 import { formatGap, formatRaceTime } from "../../utils/formatters";
 import { routes } from "../../config/routes";
@@ -44,71 +42,48 @@ import {
 } from "./api/get-round";
 import styles from "./round-details-page.module.css";
 import { RoundAnalysis } from "./components/round-analysis";
+import { RoundPodium } from "./components/round-podium";
 import { pageMeta } from "../../config/seo";
+import { roundCanonicalPath, roundPageMeta } from "../../config/round-seo";
 import { usePageMeta } from "../../hooks/use-page-meta";
 
 function Podium({ data }: { data: SessionResults | undefined }) {
-  const podium = [2, 1, 3].map((position) =>
-    data?.items.find(
-      (item) => !item.isPerfectRun && item.position === position,
-    ),
-  );
-  if (!data || podium.every((item) => !item)) return null;
-
+  if (!data) return null;
   return (
-    <section className={styles.podium} aria-label="Podium">
-      {podium.map((rider, index) => {
-        const position = [2, 1, 3][index];
-        if (!rider)
-          return <div className={styles.podiumPlaceholder} key={position} />;
-        const riderName = normalizeDisplayName(rider.fullName);
-        const teamName = rider.teamName
-          ? normalizeDisplayName(rider.teamName)
-          : "--";
-        return (
-          <article
-            className={`${styles.podiumColumn} ${styles[`podiumPosition${position}`]}`}
-            key={rider.resultId ?? position}
-          >
-            <div className={styles.podiumCard}>
-              <div className={styles.podiumIdentity}>
-                <strong className={styles.podiumPosition}>{position}</strong>
-                <div>
-                  {rider.riderId ? (
-                    <AppTooltip content={riderName}>
-                      <RiderLink riderId={rider.riderId}>{riderName}</RiderLink>
-                    </AppTooltip>
-                  ) : (
-                    <AppTooltip content={riderName}>
-                      <span>{riderName}</span>
-                    </AppTooltip>
-                  )}
-                  <AppTooltip content={teamName}>
-                    <small>{teamName}</small>
-                  </AppTooltip>
-                </div>
-              </div>
-              <div className={styles.podiumTime}>
-                <span>{formatRaceTime(rider.finalTime)}</span>
-                <small>
-                  {position === 1 ? "Winner" : formatGap(rider.finalGapToBest)}
-                </small>
-              </div>
-            </div>
-          </article>
+    <RoundPodium
+      entries={[1, 2, 3].map((position) => {
+        const rider = data.items.find(
+          (item) => !item.isPerfectRun && item.position === position,
         );
+        return rider
+          ? {
+              key: rider.resultId ?? String(position),
+              position,
+              riderId: rider.riderId,
+              name: normalizeDisplayName(rider.fullName),
+              team: rider.teamName
+                ? normalizeDisplayName(rider.teamName)
+                : "--",
+              time: formatRaceTime(rider.finalTime),
+              note: position === 1 ? "Winner" : formatGap(rider.finalGapToBest),
+            }
+          : undefined;
       })}
-    </section>
+    />
   );
 }
 
 export default function RoundDetailsPage() {
-  usePageMeta(pageMeta.round);
   useDomainMetadata();
   const roundId = useRequiredRouteParam("roundId");
   const [searchParams, setSearchParams] = useSearchParams();
   const tab = searchParams.get("tab") === "analyze" ? "analyze" : "results";
   const roundQuery = useRoundDetails(roundId);
+  usePageMeta({
+    ...(roundQuery.data ? roundPageMeta(roundQuery.data) : pageMeta.round),
+    canonicalPath: roundCanonicalPath(roundId),
+    provisional: !roundQuery.data,
+  });
   const sessionsQuery = useRoundSessions(roundId);
   const [category, setCategory] = useState(
     () => searchParams.get("category") ?? "elite_men",
@@ -185,6 +160,19 @@ export default function RoundDetailsPage() {
       sortDirection: "desc",
     },
     tab === "results",
+  );
+  // The Analyze tab profiles the final, so it names the final's own conditions.
+  const analyzedFinalQuery = useRoundResults(
+    {
+      roundId,
+      category: selectedCategory,
+      sessionType: "final",
+      page: 1,
+      timeView,
+      sortBy: "finalTime",
+      sortDirection: "desc",
+    },
+    tab === "analyze",
   );
   const loadingPage = roundQuery.isPending || sessionsQuery.isPending;
   const pageError = roundQuery.error ?? sessionsQuery.error;
@@ -306,7 +294,7 @@ export default function RoundDetailsPage() {
 
             {tab === "results" && (
               <SummaryBanner loading={resultsQuery.isFetching}>
-                {`${formatCategoryLabel(selectedCategory)} · ${results?.session.completedRidersCount ?? "--"} Finishes · ${results ? (timeView === "splits" ? results.session.splitCount : results.session.sectorCount) : "--"} ${timeView === "splits" ? "Splits" : "Sectors"} · ${round.conditionName ?? "Condition unknown"}`}
+                {`${formatCategoryLabel(selectedCategory)} · ${results?.session.completedRidersCount ?? "--"} Finishes · ${results ? (timeView === "splits" ? results.session.splitCount : results.session.sectorCount) : "--"} ${timeView === "splits" ? "Splits" : "Sectors"} · ${results?.session.condition?.name ?? round.conditionName ?? "Condition unknown"}`}
               </SummaryBanner>
             )}
 
@@ -316,7 +304,10 @@ export default function RoundDetailsPage() {
                 season={round.season!}
                 category={selectedCategory}
                 onCategoryChange={setCategory}
-                conditionName={round.conditionName}
+                conditionName={
+                  analyzedFinalQuery.data?.session.condition?.name ??
+                  round.conditionName
+                }
               />
             ) : (
               <>

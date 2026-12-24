@@ -11,6 +11,7 @@ import {
   PageHeader,
   Section,
 } from "../../components/layout/page-container";
+import { FittedImage } from "../../components/ui/fitted-image";
 import { routes } from "../../config/routes";
 import { formatDateRange } from "../../utils/formatters";
 import { EventClassBadge } from "../../components/data-display/event-class-badge";
@@ -41,11 +42,9 @@ function RoundCardImage({ round }: { round: RoundListItem }) {
       {!loaded ? (
         <span className={styles.roundImageSpinner} aria-hidden="true" />
       ) : null}
-      <img
+      <FittedImage
         className={`${styles.roundImage} ${loaded ? styles.roundImageLoaded : ""}`}
         src={source}
-        alt=""
-        loading="lazy"
         onLoad={() => setLoaded(true)}
         onError={() => setFailed(true)}
       />

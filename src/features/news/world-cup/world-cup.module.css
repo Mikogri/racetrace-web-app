@@ -1,0 +1,344 @@
+/* The World Cup guide's figures: gold for Q1 and Rider B, white for Q2 and Rider A. */
+
+/* ---------- Qualification ---------- */
+
+.stages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5%;
+  margin: 0 0 var(--space-15);
+  font-family: var(--font-family-body);
+}
+
+.stages dt {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.stages dd {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stages dd span {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.flow,
+.course,
+.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.slot {
+  fill: rgb(255 255 255 / 12%);
+}
+
+.rider {
+  fill: #8a8a88;
+  transition: fill 200ms ease;
+}
+
+.rider[data-state="q1"] {
+  fill: var(--color-brand-primary);
+}
+
+.rider[data-state="q2"] {
+  fill: var(--color-text-primary);
+}
+
+.rider[data-state="out"] {
+  fill: #3a3a39;
+}
+
+/* ---------- Timing ---------- */
+
+.track,
+.sector {
+  fill: none;
+  stroke: rgb(255 255 255 / 14%);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 6;
+}
+
+.sector {
+  stroke: var(--color-text-primary);
+}
+
+.sector[data-pace="faster"] {
+  stroke: var(--color-status-success);
+}
+
+.sector[data-pace="slower"] {
+  stroke: #ff7a6b;
+}
+
+.gate {
+  stroke: rgb(255 255 255 / 60%);
+  stroke-width: 2;
+}
+
+.gateLabel,
+.tick {
+  fill: var(--color-text-secondary);
+  font-family: var(--font-family-body);
+  font-size: 15px;
+}
+
+.runner {
+  fill: var(--color-text-primary);
+  stroke: var(--color-surface-page);
+  stroke-width: 4;
+}
+
+.runner[data-stopped="true"] {
+  fill: #ff7a6b;
+}
+
+.table,
+.season {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--color-text-primary);
+  font-family: var(--font-family-body);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td,
+.season th,
+.season td {
+  padding: var(--space-8) 0;
+  font-weight: var(--font-weight-regular);
+  text-align: right;
+  letter-spacing: 0;
+  text-transform: none;
+  border-bottom: var(--component-border-width) solid var(--color-border-default);
+}
+
+.table th:first-child,
+.season th:first-child {
+  text-align: left;
+}
+
+.table thead th,
+.season thead th {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.table tr[data-pending="true"] {
+  color: var(--color-text-tertiary);
+}
+
+.table td[data-pace="faster"] {
+  color: var(--color-status-success);
+}
+
+.table td[data-pace="slower"] {
+  color: #ff7a6b;
+}
+
+/* ---------- Points ---------- */
+
+.kind {
+  display: flex;
+}
+
+.sum {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.sum p {
+  margin: 0;
+  font-family: var(--font-family-body);
+}
+
+.total {
+  color: var(--color-text-secondary);
+  font-size: 16px;
+}
+
+.total output {
+  color: var(--color-text-primary);
+  font-size: 44px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.bar {
+  position: relative;
+  height: 10px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 7%);
+  border-radius: 2px;
+}
+
+.bar span {
+  position: absolute;
+  inset: 0;
+  background: var(--color-text-primary);
+  transform-origin: left;
+  transition: transform 200ms ease-out;
+}
+
+.bar span[data-part="q1"] {
+  background: var(--color-brand-primary);
+}
+
+.parts {
+  display: flex;
+  gap: var(--space-20);
+  color: var(--color-text-primary);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.parts span[data-part="q1"] {
+  color: var(--color-brand-primary);
+}
+
+.route {
+  min-height: 3.2em;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ---------- Season ---------- */
+
+.standing {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-family: var(--font-family-body);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.standing[data-tone="steady"] {
+  color: var(--color-brand-primary);
+}
+
+.grid {
+  stroke: var(--color-border-subtle);
+  stroke-width: 1;
+}
+
+.series {
+  color: var(--color-text-primary);
+}
+
+.series[data-tone="steady"] {
+  color: var(--color-brand-primary);
+}
+
+.series path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-width: 2.6;
+}
+
+.series circle {
+  fill: currentColor;
+}
+
+.season {
+  table-layout: fixed;
+}
+
+.season th:first-child {
+  width: 84px;
+}
+
+.season th:last-child,
+.season td:last-child {
+  width: 64px;
+}
+
+.season tbody tr[data-tone="steady"] th,
+.season tbody tr[data-tone="steady"] td:last-child {
+  color: var(--color-brand-primary);
+}
+
+.season td {
+  color: var(--color-text-secondary);
+  transition: opacity 200ms ease;
+}
+
+.season td:last-child,
+.season td[data-win="true"] {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.season td[data-pending="true"] {
+  opacity: 0;
+}
+
+@media (max-width: 760px) {
+  .stages dd span {
+    display: block;
+    font-size: 12px;
+  }
+
+  .gateLabel,
+  .tick {
+    font-size: 32px;
+  }
+
+  .series path {
+    stroke-width: 5;
+  }
+
+  .series circle {
+    r: 8px;
+  }
+
+  .track,
+  .sector {
+    stroke-width: 10;
+  }
+
+  .runner {
+    r: 18px;
+  }
+
+  .table {
+    font-size: 13px;
+  }
+
+  .season {
+    font-size: 12px;
+  }
+
+  .season td[data-dnf="true"] {
+    font-size: 9px;
+  }
+
+  .season th:first-child {
+    width: 52px;
+  }
+
+  .season th:last-child,
+  .season td:last-child {
+    width: 42px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rider,
+  .bar span,
+  .season td {
+    transition: none;
+  }
+}

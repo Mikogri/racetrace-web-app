@@ -1,15 +1,23 @@
 import {
+  Fragment,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type CSSProperties,
 } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useViewTransitionState } from "react-router-dom";
 import { CircularCarousel } from "../../../components/effects/circular-carousel";
-import { GhostFibers } from "../../../components/backgrounds/ghost-fibers";
 import { joinClassNames } from "../../../utils/join-class-names";
 import { Facts } from "./facts";
+import {
+  lastExhibitIndex,
+  movingName,
+  movingPhoto,
+  splitName,
+  type HallArrival,
+} from "./moving";
 import {
   gilt,
   riderExhibits,
@@ -18,9 +26,10 @@ import {
   type GiltHallProps,
 } from "./shared";
 import { ScrollIndex } from "./scroll-index";
+import { SectionRail } from "./section-rail";
 import { useScrollProgress } from "./use-scroll-progress";
 import { layerStart, stepsHeight, useScrollSteps } from "./use-scroll-steps";
-import { WallOpening } from "./wall-opening";
+import { Opening } from "./opening";
 import base from "./gilt.module.css";
 import styles from "./silk-hall.module.css";
 
@@ -56,7 +65,7 @@ function Closing({ exhibits }: { exhibits: readonly Exhibit[] }) {
         <ul className={styles.everyone}>
           {exhibits.map((exhibit) => (
             <li key={exhibit.slug}>
-              <Link to={exhibit.to}>
+              <Link to={exhibit.to} viewTransition>
                 {exhibit.year
                   ? `${exhibit.name} ${exhibit.year}`
                   : exhibit.name}
@@ -72,7 +81,16 @@ function Closing({ exhibits }: { exhibits: readonly Exhibit[] }) {
 /** The posters on a turning cylinder; scrolling turns it run by run. */
 function Runs() {
   const track = useRef<HTMLElement>(null);
-  const { active, goTo } = useScrollSteps(track, runExhibits.length);
+  const [first] = useState(() => lastExhibitIndex(runExhibits));
+  const { active, goTo } = useScrollSteps(track, runExhibits.length, first);
+  const current = runExhibits[active] ?? runExhibits[0]!;
+  // The poster on the cylinder is bent and in many pieces, so a flat one stands in for the journey.
+  const leaving = useViewTransitionState(current.to);
+  const arrival = (useLocation().state as HallArrival)?.exhibit;
+  useLayoutEffect(() => {
+    const index = runExhibits.findIndex((run) => run.slug === arrival);
+    if (index >= 0) goTo(index, "instant");
+  }, [arrival, goTo]);
   return (
     <section
       ref={track}
@@ -100,6 +118,16 @@ function Runs() {
             innerShade={0.45}
             cornerRadius={0}
             activeIndex={active}
+            front={
+              leaving ? (
+                <img
+                  className={styles.standIn}
+                  src={current.image}
+                  alt=""
+                  style={movingPhoto(current.slug)}
+                />
+              ) : null
+            }
             // Dragging is off so the carousel never fights the scroll position.
             draggable={false}
             onItemClick={(_, index) => goTo(index)}
@@ -119,13 +147,13 @@ function Runs() {
               <article
                 key={run.slug}
                 data-layer={index}
-                style={layerStart(index)}
+                style={layerStart(index, first)}
                 inert={index !== active}
               >
                 <Facts slug={run.slug} />
                 <p className={styles.note}>{run.note}</p>
                 <p>{run.text}</p>
-                <Link className={base.link} to={run.to}>
+                <Link className={base.link} to={run.to} viewTransition>
                   View the run
                 </Link>
               </article>
@@ -138,18 +166,28 @@ function Runs() {
 }
 
 /**
- * Threads of light drift slowly behind the whole visit. After the opening, one side holds
+ * The whole visit, in front of the room's light (`HallOfFameLayout`). After the opening, one side holds
  * an arch that never leaves the screen and the other the riders' chapters; the one being read is
  * unveiled in the arch. The runs follow on a turning cylinder.
  */
 export default function SilkHall({ inductees }: GiltHallProps) {
+  const hall = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState(0);
   const riders = useMemo(() => riderExhibits(inductees), [inductees]);
+  const [active, setActive] = useState(() => lastExhibitIndex(riders));
+  const arrival = (useLocation().state as HallArrival)?.exhibit;
   const everyone = useMemo(() => [...riders, ...runExhibits], [riders]);
 
+  // Back from an exhibit: the hall opens where its rider is.
+  useLayoutEffect(() => {
+    if (arrival)
+      list.current
+        ?.querySelector(`[data-slug="${CSS.escape(arrival)}"]`)
+        ?.scrollIntoView({ behavior: "instant" });
+  }, [arrival]);
+
   useEffect(() => {
-    const node = list.current;
+    const node = hall.current;
     if (!node) return undefined;
     // The chapter crossing this line is the one unveiled: the middle of the screen, or of the
     // part below the arch on narrow screens.
@@ -169,25 +207,15 @@ export default function SilkHall({ inductees }: GiltHallProps) {
   }, [riders]);
 
   return (
-    <div className={joinClassNames(base.hall, styles.hall)}>
-      <div className={base.pinnedEffect} aria-hidden="true">
-        <GhostFibers
-          glowColor={gilt.gold}
-          lineColor={gilt.gold}
-          secondaryColor={gilt.bronze}
-          fiberStyle="lines"
-          brightness={0.6}
-          speed={0.1}
-          flow={0.3}
-          particles={0.4}
-        />
-      </div>
-
-      <WallOpening inductees={inductees} />
+    <div ref={hall} className={joinClassNames(base.hall, styles.hall)}>
+      <Opening inductees={inductees} />
 
       <div className={styles.visit}>
         <div className={styles.niche} aria-hidden="true">
-          <div className={styles.arch}>
+          <div
+            className={styles.arch}
+            style={movingPhoto(riders[active]?.slug ?? "none")}
+          >
             {riders.map((chapter, index) => (
               <img
                 key={chapter.slug}
@@ -195,7 +223,7 @@ export default function SilkHall({ inductees }: GiltHallProps) {
                 srcSet={chapter.imageSet}
                 sizes="(max-width: 800px) 46vw, 38vw"
                 alt=""
-                loading={index === 0 ? "eager" : "lazy"}
+                loading={index === 0 || index === active ? "eager" : "lazy"}
                 style={{ objectPosition: chapter.focus }}
                 data-active={index === active ? "" : undefined}
               />
@@ -207,15 +235,31 @@ export default function SilkHall({ inductees }: GiltHallProps) {
             <article
               key={chapter.slug}
               data-index={index}
+              data-slug={chapter.slug}
               data-stop=""
               data-active={index === active ? "" : undefined}
               className={styles.chapter}
             >
-              <h2>{chapter.name}</h2>
+              <h2>
+                {splitName(chapter.name).map((part, place) => (
+                  <Fragment key={part}>
+                    {place ? " " : null}
+                    <span
+                      style={
+                        index === active
+                          ? movingName(chapter.slug, place ? "last" : "first")
+                          : undefined
+                      }
+                    >
+                      {part}
+                    </span>
+                  </Fragment>
+                ))}
+              </h2>
               <p className={styles.note}>{chapter.note}</p>
               <Facts slug={chapter.slug} />
               <p>{chapter.text}</p>
-              <Link className={base.link} to={chapter.to}>
+              <Link className={base.link} to={chapter.to} viewTransition>
                 View the exhibit
               </Link>
             </article>
@@ -226,6 +270,15 @@ export default function SilkHall({ inductees }: GiltHallProps) {
       <Runs />
 
       <Closing exhibits={everyone} />
+
+      <SectionRail
+        sections={[
+          { name: "Hall of Fame", stops: 1 },
+          { name: "Riders", stops: riders.length },
+          { name: "Runs", stops: runExhibits.length },
+          { name: "Legends stay", stops: 2 },
+        ]}
+      />
     </div>
   );
 }

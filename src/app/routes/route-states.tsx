@@ -339,7 +339,7 @@ export function NotFoundPage() {
           label="Route not found"
           description="This route doesn’t exist."
           retryLabel="Return"
-          onRetry={() => navigate(routes.home)}
+          onRetry={() => navigate(routes.news)}
         />
       </Section>
     </PageContainer>

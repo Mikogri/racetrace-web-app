@@ -1,0 +1,53 @@
+/* As tall as the hall, so that the strokes stay on the screen until its end. */
+.rail {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.rail nav {
+  position: sticky;
+  top: var(--layout-menu-height);
+  display: grid;
+  align-content: center;
+  height: var(--g-stage);
+  padding-right: clamp(0px, 0.9vw, 16px);
+}
+
+/* The strokes are thin; the area that takes the pointer is not. */
+.rail button {
+  display: grid;
+  width: 28px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: auto;
+  cursor: pointer;
+  place-items: center;
+}
+
+.rail button::before {
+  content: "";
+  width: 1px;
+  height: 26px;
+  background: rgb(236 233 228 / 26%);
+  transition: background-color 0.4s ease;
+}
+
+.rail button:hover::before {
+  background: var(--g-text);
+}
+
+.rail button[aria-current]::before {
+  background: var(--g-gold);
+}
+
+@media (max-width: 800px) {
+  .rail button {
+    width: 18px;
+  }
+}

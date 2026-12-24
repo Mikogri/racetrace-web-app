@@ -6,6 +6,7 @@ import { RouteLoadingPage } from "../../app/routes/route-states";
 import { useRequiredRouteParam } from "../../app/routes/use-required-route-param";
 import { useContextFilterOptions } from "../../components/filters/api/get-filter-options";
 import { ContextFilters } from "../../components/filters/context-filters";
+import { countryFlagCode } from "../../utils/countries";
 import { normalizeDisplayName } from "../../utils/display-name";
 import { PageContainer } from "../../components/layout/page-container";
 import { Tabs } from "../../components/navigation/tabs";
@@ -27,6 +28,11 @@ import { type RiderSessionResult } from "./api/rider-session-schema";
 import { type RiderTeamHistoryItem } from "./api/team-history-schema";
 import styles from "./rider-route-layout.module.css";
 import { pageMeta } from "../../config/seo";
+import {
+  riderCanonicalPath,
+  riderPageMeta,
+  type RiderView,
+} from "../../config/rider-seo";
 import { usePageMeta } from "../../hooks/use-page-meta";
 import { RiderCard } from "./rider-card";
 
@@ -55,35 +61,12 @@ const countries: Record<string, { name: string; flag: string }> = {
   USA: { name: "United States", flag: "🇺🇸" },
 };
 
-const countryFlagCodes: Record<string, string> = {
-  AND: "ad",
-  AUS: "au",
-  AUT: "at",
-  BEL: "be",
-  CAN: "ca",
-  CZE: "cz",
-  ESP: "es",
-  FRA: "fr",
-  GBR: "gb",
-  GER: "de",
-  IRL: "ie",
-  ITA: "it",
-  NED: "nl",
-  NOR: "no",
-  NZL: "nz",
-  POL: "pl",
-  POR: "pt",
-  RSA: "za",
-  SLO: "si",
-  SUI: "ch",
-  SWE: "se",
-  USA: "us",
-};
-
 function countryDetails(code: string | null) {
   if (!code) return { name: "--", flag: "" };
   return countries[code.toUpperCase()] ?? { name: code, flag: "" };
 }
+
+const riderViews: RiderView[] = ["statistics", "results", "tracks"];
 
 export type RiderOutletContext = {
   riderId: string;
@@ -172,7 +155,6 @@ function emptyRiderOverview(riderId: string): RiderOverview {
 }
 
 export default function RiderRouteLayout() {
-  usePageMeta(pageMeta.rider);
   const riderId = useRequiredRouteParam("riderId");
   const location = useLocation();
   const riderBase = riderBasePath(location.pathname, riderId);
@@ -206,6 +188,25 @@ export default function RiderRouteLayout() {
   const overview = overviewQuery.data ?? emptyRiderOverview(riderId);
   const sessionResults = overview.sessionResults;
   const statistics = overviewQuery.data?.statistics;
+  const view = riderViews[activeTabIndex] ?? "statistics";
+  // Data of the previous rider can stay on screen while the next one loads.
+  const metaRider =
+    statistics && String(statistics.riderId) === riderId ? statistics : null;
+  usePageMeta({
+    ...(metaRider
+      ? riderPageMeta(
+          {
+            fullName: metaRider.fullName,
+            countryCode: metaRider.countryCode,
+            teamName: metaRider.teamName,
+            category: metaRider.currentCategory,
+          },
+          view,
+        )
+      : pageMeta.rider),
+    canonicalPath: riderCanonicalPath(riderId, view),
+    provisional: !metaRider,
+  });
   const { titles, isPending: titlesPending } = useRiderTitles({
     riderId: statistics?.riderId,
     category: statistics?.currentCategory,
@@ -293,9 +294,8 @@ export default function RiderRouteLayout() {
                 statistics.countryCode
                   ? {
                       code: statistics.countryCode.toUpperCase(),
-                      flag: countryFlagCodes[
-                        statistics.countryCode.toUpperCase()
-                      ],
+                      flag:
+                        countryFlagCode(statistics.countryCode) ?? undefined,
                     }
                   : undefined
               }
@@ -329,13 +329,11 @@ export default function RiderRouteLayout() {
           )}
           <div className={styles.riderCopy}>
             <div className={styles.nation}>
-              {countryFlagCodes[
-                statistics?.countryCode?.toUpperCase() ?? ""
-              ] ? (
+              {countryFlagCode(statistics?.countryCode) ? (
                 <img
                   className={styles.flag}
-                  src={`https://flagcdn.com/w40/${countryFlagCodes[statistics?.countryCode?.toUpperCase() ?? ""]}.png`}
-                  srcSet={`https://flagcdn.com/w80/${countryFlagCodes[statistics?.countryCode?.toUpperCase() ?? ""]}.png 2x`}
+                  src={`https://flagcdn.com/w40/${countryFlagCode(statistics?.countryCode)}.png`}
+                  srcSet={`https://flagcdn.com/w80/${countryFlagCode(statistics?.countryCode)}.png 2x`}
                   alt=""
                   onError={(event) => {
                     event.currentTarget.hidden = true;

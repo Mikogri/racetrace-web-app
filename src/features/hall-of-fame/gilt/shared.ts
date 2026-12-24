@@ -21,21 +21,10 @@ export type Exhibit = {
   text: string;
   image: string;
   imageSet: string;
-  /** Middle of the face in the photo, as `object-position`: it then stays at that place of any frame. */
+  /** What a tighter frame keeps of the photo, as `object-position`. */
   focus?: string;
   /** Year of a run; its image is an upright poster. */
   year?: number;
-};
-
-const faces: Record<string, string> = {
-  "nicolas-vouilloz": "61% 53%",
-  "greg-minnaar": "48% 58%",
-  "sam-hill": "47% 55%",
-  "gee-atherton": "38% 34%",
-  "fabien-barel": "42% 49%",
-  "stevie-smith": "55% 42%",
-  "rachel-atherton": "50% 50%",
-  "tracy-moseley": "50% 50%",
 };
 
 export const riderExhibits = (inductees: LinkedInductee[]): Exhibit[] =>
@@ -47,7 +36,7 @@ export const riderExhibits = (inductees: LinkedInductee[]): Exhibit[] =>
     text: inductee.summary,
     image: inductee.image,
     imageSet: inductee.imageSet,
-    focus: faces[inductee.slug] ?? "50% 40%",
+    focus: inductee.focus,
   }));
 
 export const runExhibits: readonly Exhibit[] = hallOfFameRuns.map((run) => ({

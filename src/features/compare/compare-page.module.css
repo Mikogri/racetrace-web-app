@@ -1,27 +1,9 @@
-.page {
-  gap: var(--space-24);
-  padding-bottom: 0;
-}
-
-.filtersSection {
-  position: relative;
-  box-sizing: border-box;
-  min-height: 66px;
-  padding: var(--space-18) var(--space-40);
-  margin-inline: calc(var(--spacing-page-padding-x-responsive) * -1);
-  border-block: var(--component-border-width) solid var(--color-border-default);
-}
-
-.filtersSection ~ * {
-  transition: opacity 500ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.pageUpdating .filtersSection ~ * {
-  opacity: var(--component-data-updating-opacity);
-}
-
-.ridersSection {
-  padding-inline: 0;
+/* The frame and its rows come from Season Analytics (`season-insights.module.css` `board` and
+   `pair`); this file holds what is Compare's own: the cell padding, the riders and the
+   skeleton. */
+.cell {
+  min-width: 0;
+  padding: var(--spacing-details-padding);
 }
 
 .riders {
@@ -52,15 +34,8 @@
   background: var(--color-border-default);
 }
 
-.data {
-  position: relative;
-  display: flex;
-  margin-inline: calc(var(--spacing-page-padding-x-responsive) * -1);
-  flex-direction: column;
-}
-
-.data:not(.skeleton) {
-  /* Release opacity after entry so subsequent refresh transitions can dim the charts. */
+/* The data rows fade in once, so later refreshes can dim them. */
+.dataRow {
   animation: compare-data-enter 500ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
@@ -73,39 +48,20 @@
   }
 }
 
-.updateProgress {
-  position: absolute;
-  bottom: -1px;
-  right: 0;
-  left: 0;
-  z-index: 2;
-  height: 1px;
-  overflow: hidden;
-  background: transparent;
+/* The skeleton's rows take part in the frame's hairlines as the data rows do. */
+.skeletonRows {
+  display: grid;
 }
 
-.updateProgress i {
-  display: block;
-  width: 32%;
-  height: 100%;
-  background: var(--color-brand-primary);
-  animation: compare-progress 900ms ease-in-out infinite;
-}
-
-@keyframes compare-progress {
-  from {
-    transform: translateX(-110%);
-  }
-  to {
-    transform: translateX(420%);
-  }
+.skeletonRows > :nth-child(n + 2) {
+  border-top: var(--component-border-width) solid var(--color-border-default);
 }
 
 .skeletonChart,
 .skeletonTable,
 .skeletonWide {
   display: grid;
-  min-width: 0;
+  align-content: start;
   gap: var(--space-24);
 }
 
@@ -134,9 +90,6 @@
 .skeletonTable > span {
   height: 42px;
 }
-.skeletonWide > span {
-  height: 349px;
-}
 
 .skeleton i::after,
 .skeletonTable span::after {
@@ -159,51 +112,7 @@
   }
 }
 
-.dataRow {
-  min-width: 0;
-  padding: var(--space-40);
-  border-top: var(--component-border-width) solid var(--color-border-default);
-}
-
-.twoColumns {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-40);
-}
-
-.twoColumns::after,
-.historyRow::after {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: var(--component-border-width);
-  content: "";
-  background: var(--color-border-default);
-  transform: translateX(-50%);
-}
-
-.historyRow {
-  position: relative;
-}
-
-@media (max-width: 900px) {
-  .twoColumns {
-    grid-template-columns: 1fr;
-  }
-  .twoColumns::after,
-  .historyRow::after {
-    display: none;
-  }
-}
-
 @media (max-width: 760px) {
-  .filtersSection {
-    height: auto;
-    padding-inline: var(--spacing-page-padding-x-responsive);
-  }
-
   .riders {
     grid-template-columns: 1fr;
   }
@@ -219,7 +128,7 @@
     height: 1px;
   }
 
-  .dataRow {
+  .cell {
     padding: var(--spacing-page-padding-x-responsive);
   }
 }

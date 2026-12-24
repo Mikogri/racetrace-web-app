@@ -7,8 +7,8 @@ export type RiderNavigationState = {
 };
 
 export function sectionForPath(pathname: string) {
-  if (pathname === routes.home || pathname.startsWith("/home/"))
-    return routes.home;
+  // Rider links from the former home page keep their prefix.
+  if (pathname.startsWith("/home/")) return routes.home;
   if (pathname.startsWith(routes.ranking)) return routes.ranking;
   if (pathname.startsWith(routes.results) || pathname.startsWith("/rounds"))
     return routes.results;
@@ -49,6 +49,10 @@ export function getRiderNavigationState(
     : null;
 }
 
+/** Compare has no menu entry of its own: it is a tab of Analytics (its riders included). */
+const menuSection = (section: string) =>
+  section === routes.compare ? routes.analytics : section;
+
 export function isNavigationSectionActive(
   pathname: string,
   itemPath: string,
@@ -57,12 +61,11 @@ export function isNavigationSectionActive(
   const contextualSection = sectionForPath(pathname);
   const isDetailPath =
     pathname.includes("/riders/") || pathname.startsWith("/results/rounds/");
-  if (isDetailPath && contextualSection) return contextualSection === itemPath;
+  if (isDetailPath && contextualSection)
+    return menuSection(contextualSection) === itemPath;
   if (isDetailPath && riderSourceSection)
-    return riderSourceSection === itemPath;
-  return itemPath === routes.home
-    ? pathname === routes.home
-    : pathname === itemPath || pathname.startsWith(`${itemPath}/`);
+    return menuSection(riderSourceSection) === itemPath;
+  return pathname === itemPath || pathname.startsWith(`${itemPath}/`);
 }
 
 export function useRiderNavigationState() {

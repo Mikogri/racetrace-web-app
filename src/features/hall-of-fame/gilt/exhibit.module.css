@@ -1,0 +1,823 @@
+.exhibit,
+.missing {
+  font-family: var(--hof-serif);
+  font-size: 20px;
+}
+
+.exhibit :is(h1, h2) {
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+
+/* --way: how much of the exhibit is behind, 0-1. */
+.stage {
+  --side: calc(50% - var(--frame-w) / 2 - var(--g-gutter) - 24px);
+  --frame-h: calc(var(--g-stage) * 0.8);
+  /* The proportions of the arch in the hall, so that the photo keeps its crop on the way. */
+  --frame-w: calc(min(38vw, 600px) * 0.8 / 0.88);
+  --top: calc(var(--g-stage) * 0.05);
+
+  position: sticky;
+  top: var(--layout-menu-height);
+  height: var(--g-stage);
+  overflow: hidden;
+}
+
+.exhibit[data-kind="run"] .stage {
+  --frame-w: calc(var(--frame-h) * 0.75);
+}
+
+/* ---------- The photo and what stands around it ---------- */
+
+.niche,
+.nave,
+.shade {
+  position: absolute;
+  inset: 0;
+}
+
+.frame,
+.nave span {
+  position: absolute;
+  top: var(--top);
+  left: 50%;
+  width: var(--frame-w);
+  height: var(--frame-h);
+  translate: -50% 0;
+}
+
+.frame {
+  overflow: hidden;
+  background: var(--g-ground);
+}
+
+.exhibit[data-kind="rider"] .frame {
+  border-radius: 999px 999px 0 0;
+}
+
+.frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Shadow at the foot of a photo, for the name written over it. */
+.exhibit[data-kind="rider"] .niche::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--top) + var(--frame-h) * 0.5);
+  left: 50%;
+  width: calc(var(--frame-w) + 2px);
+  height: calc(var(--frame-h) * 0.5 + 2px);
+  background: linear-gradient(transparent, rgb(10 9 8 / 78%));
+  animation: settle 0.8s 0.45s ease both;
+  translate: -50% 0;
+}
+
+/* Arches behind the arch, like a nave; they open as the visit goes on. */
+/* Plain borders: masks and drawn curves cost a dropped frame just when the photo is on its way. */
+.nave span {
+  width: calc(var(--frame-w) * (1 + var(--ring) * (0.16 + var(--way) * 0.16)));
+  top: calc(var(--top) - var(--ring) * 11px);
+  height: calc(var(--frame-h) + var(--ring) * 11px);
+  border: 1px solid var(--g-gold);
+  border-bottom: 0;
+  border-radius: 999px 999px 0 0;
+  opacity: calc(0.62 - var(--ring) * 0.15);
+  transition: width 1.2s var(--hof-ease);
+}
+
+/* The hill of a run in the dots of its poster, ridden down in gold. */
+.hillside,
+.hillside > div,
+.ride,
+.hill,
+.moments {
+  position: absolute;
+  inset: 0;
+}
+
+.hillside {
+  opacity: clamp(0, 1.1 + var(--d) * 1.3, 1);
+  transform: scale(calc(1 + min(0, var(--d)) * 0.3));
+  transform-origin: 50% 60%;
+}
+
+.hillside > div {
+  opacity: clamp(0, var(--d) * -1.4, 1);
+}
+
+.hill canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hill canvas[data-ridden] {
+  clip-path: inset(0 calc(100% - var(--x, 0) * 100%) 0 0);
+}
+
+.point {
+  position: absolute;
+  top: calc(var(--y, 0) * 100%);
+  left: calc(var(--x, 0) * 100%);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--g-bright);
+  box-shadow:
+    0 0 24px 6px rgb(217 164 65 / 75%),
+    0 0 90px 30px rgb(217 164 65 / 30%);
+  translate: -50% -60%;
+}
+
+/* --d of a layer: -1 before its place, 0 on it, 1 past it (`useScrollSteps`). */
+.niche[data-layer] {
+  opacity: clamp(0, var(--d) * -1.3, 1);
+  transform: scale(calc(1.5 + var(--d) * 0.5));
+}
+
+.shade {
+  background: radial-gradient(
+    ellipse 60% 75% at 50% 55%,
+    rgb(10 9 8 / 87%),
+    rgb(10 9 8 / 66%)
+  );
+  opacity: clamp(0, 1 + var(--d), 1);
+  pointer-events: none;
+}
+
+/* ---------- Layers ---------- */
+
+.opening,
+.story,
+.career,
+.finish {
+  --away: max(var(--d), -1 * var(--d));
+
+  position: absolute;
+  inset: 0;
+  opacity: calc(1.05 - 2.2 * var(--away));
+  pointer-events: none;
+}
+
+:is(.opening, .story, .career, .finish)[data-active] {
+  pointer-events: auto;
+}
+
+/* ---------- Opening: the name across the whole screen, parted by scrolling ---------- */
+
+.opening h1 {
+  position: absolute;
+  right: var(--g-gutter);
+  bottom: calc(var(--g-stage) * 0.12);
+  left: var(--g-gutter);
+  display: grid;
+  font-size: min(12.4vw, 25svh);
+  letter-spacing: -0.045em;
+  line-height: 0.82;
+}
+
+.opening h1 span {
+  justify-self: start;
+  white-space: nowrap;
+  transform: translateX(calc(var(--d) * -34vw));
+}
+
+.opening h1 span + span {
+  justify-self: end;
+  transform: translateX(calc(var(--d) * 34vw));
+}
+
+.figures,
+.summary {
+  position: absolute;
+  top: calc(var(--g-stage) * 0.16);
+  width: var(--side);
+}
+
+.figures {
+  left: var(--g-gutter);
+  display: grid;
+  gap: 22px;
+}
+
+.figures dl {
+  gap: 18px 36px;
+}
+
+.figures dd {
+  font-size: clamp(44px, 4.6vw, 84px);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+}
+
+.summary {
+  right: var(--g-gutter);
+}
+
+/* Posters carry their print at the bottom, so the name goes over their empty sky. */
+.exhibit[data-kind="run"] .opening h1 {
+  top: calc(var(--g-stage) * 0.13);
+  bottom: auto;
+}
+
+.exhibit[data-kind="run"] :is(.figures, .summary) {
+  top: auto;
+  bottom: calc(var(--g-stage) * 0.16);
+}
+
+.note {
+  font-size: 23px;
+  font-style: italic;
+  line-height: 1.25;
+}
+
+.small {
+  color: var(--g-muted);
+  font-family: var(--hof-sans);
+  font-size: 13px;
+}
+
+/* The words follow the photo and the name, which travel on their own. */
+.figures,
+.summary {
+  animation: settle 0.8s 0.45s var(--hof-ease) both;
+}
+
+.nave,
+.way,
+.back,
+.credit {
+  animation: settle 1s 0.6s ease both;
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Story: on both sides of the photo ---------- */
+
+.story > * {
+  position: absolute;
+  top: 46%;
+  width: var(--side);
+  translate: 0 -50%;
+}
+
+.story > .lead {
+  left: var(--g-gutter);
+  font-size: clamp(30px, 2.9vw, 54px);
+  font-weight: 300;
+  letter-spacing: -0.015em;
+  line-height: 1.08;
+  transform: translateY(calc(var(--d) * -90px));
+}
+
+.story > div {
+  right: var(--g-gutter);
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  font-size: clamp(18px, 1.4vw, 24px);
+  line-height: 1.4;
+  transform: translateY(calc(var(--d) * -160px));
+}
+
+/* ---------- Career: every year at once, over the dimmed photo ---------- */
+
+.career {
+  display: grid;
+  align-content: center;
+  padding: 40px var(--g-gutter) 60px;
+}
+
+.career ol {
+  --columns: 4;
+  /* As large as the longest range of years lets it be in its column. */
+  --mark: min(
+    7vw,
+    16svh,
+    (100vw - 2 * var(--g-gutter)) / var(--columns) / (var(--letters) * 0.49)
+  );
+
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: clamp(28px, 7svh, 72px) clamp(20px, 2.4vw, 48px);
+}
+
+.career ol[data-few] {
+  --columns: 3;
+}
+
+/* The later the year, the longer its way in. */
+.career li {
+  transform: translateY(calc(var(--d) * (-60px - var(--i) * 26px)));
+}
+
+.mark {
+  font-size: var(--mark);
+  font-variant-numeric: lining-nums;
+  font-weight: 300;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.exhibit .mark[data-gold] {
+  width: fit-content;
+  padding-right: 0.06em;
+  background: linear-gradient(
+    100deg,
+    #b98a3c,
+    #f8dfa3 45%,
+    #d9a441 70%,
+    #8a6024
+  );
+  background-clip: text;
+  color: transparent;
+}
+
+.career li > div {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.career h2,
+.moments h3 {
+  font-size: clamp(22px, 1.95vw, 36px);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.career li > div p,
+.moments h3 + p {
+  color: rgb(236 233 228 / 76%);
+  font-size: clamp(17px, 1.4vw, 25px);
+  line-height: 1.22;
+  text-wrap: pretty;
+}
+
+/* ---------- Run: every moment above its place on the hill ---------- */
+
+/* --at, --down: the place on the slope; --x: how far the ride has come. */
+.moments li {
+  position: absolute;
+  top: calc(var(--down) * 100%);
+  left: calc(var(--at) * 100%);
+  width: calc(73% / var(--gaps) - 18px);
+  max-width: 400px;
+  opacity: clamp(0.22, (var(--x, 0) - var(--at)) * 14 + 0.5, 1);
+}
+
+.moments li:last-child {
+  width: calc(22% - 20px);
+}
+
+/* The stem between the words and the slope. */
+.moments li::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  height: 34px;
+  background: var(--g-gold);
+}
+
+.moments li > div {
+  --mark: clamp(36px, 3.3vw, 64px);
+
+  position: absolute;
+  bottom: 42px;
+  left: 0;
+  display: grid;
+  gap: 5px;
+  width: 100%;
+}
+
+/* ---------- Gaps ---------- */
+
+.finish {
+  display: grid;
+  gap: clamp(16px, 3svh, 36px);
+  align-content: center;
+  padding: 0 var(--g-gutter) 8svh;
+}
+
+.finish h2 {
+  font-size: clamp(48px, 6.2vw, 112px);
+  line-height: 1.1;
+}
+
+.gaps li {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) 4fr;
+  align-items: center;
+}
+
+.gaps li > p {
+  display: grid;
+  font-size: 23px;
+  line-height: 1.2;
+}
+
+.gaps li > p span {
+  color: var(--g-muted);
+  font-size: 18px;
+}
+
+/* The left edge is the winner's time: one gold line through all rows. */
+.track {
+  --reach: calc(var(--at) * 100% * clamp(0, 1.4 - var(--away) * 2, 1));
+
+  position: relative;
+  height: clamp(72px, 14svh, 130px);
+  border-left: 1px solid var(--g-gold);
+}
+
+.track i {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: var(--reach);
+  height: 2px;
+  background: linear-gradient(90deg, var(--g-gold), var(--g-bright));
+}
+
+.track b {
+  position: absolute;
+  top: 50%;
+  left: var(--reach);
+  padding-left: 18px;
+  font-size: clamp(32px, 4.4vw, 80px);
+  font-variant-numeric: lining-nums;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  white-space: nowrap;
+  translate: 0 -50%;
+}
+
+/* No room to the right of the line: the time stands on it instead. */
+.track b[data-before] {
+  padding: 0 0 8px;
+  translate: -100% -100%;
+}
+
+/* ---------- Around the scene ---------- */
+
+.back {
+  position: absolute;
+  top: 28px;
+  left: var(--g-gutter);
+}
+
+.credit {
+  position: absolute;
+  top: 34px;
+  right: var(--g-gutter);
+}
+
+.credit a:hover {
+  color: var(--g-gold);
+}
+
+.way {
+  position: absolute;
+  right: var(--g-gutter);
+  bottom: 0;
+  left: var(--g-gutter);
+}
+
+.way ol {
+  display: flex;
+}
+
+.way li {
+  flex: 1;
+}
+
+.way button {
+  position: relative;
+  width: 100%;
+  padding: 16px 12px 18px 0;
+  border: 0;
+  background: none;
+  color: var(--g-muted);
+  font: inherit;
+  font-size: 17px;
+  font-variant-numeric: lining-nums;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.way button::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--g-line);
+}
+
+.way button::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--g-gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s ease;
+}
+
+.way button[data-passed]::after {
+  transform: none;
+}
+
+.way button:hover,
+.way button[aria-current] {
+  color: var(--g-text);
+}
+
+.missing {
+  display: grid;
+  gap: 24px;
+  align-content: center;
+  justify-items: center;
+  min-height: var(--g-stage);
+  text-align: center;
+}
+
+.missing h1 {
+  font-size: clamp(40px, 5vw, 84px);
+  font-weight: 300;
+  line-height: 1;
+}
+
+@media (max-width: 800px) {
+  .exhibit {
+    font-size: 18px;
+  }
+
+  .stage,
+  .exhibit[data-kind="run"] .stage {
+    --frame-h: calc(var(--g-stage) * 0.5);
+    --frame-w: min(66vw, var(--frame-h) * 0.75);
+    --top: 62px;
+  }
+
+  .back {
+    top: 18px;
+  }
+
+  .credit {
+    top: 24px;
+    font-size: 11px;
+  }
+
+  .opening {
+    display: grid;
+    gap: 12px;
+    align-content: end;
+    padding: 0 var(--g-gutter) 56px;
+  }
+
+  .opening h1,
+  .exhibit[data-kind="run"] .opening h1,
+  .opening :is(.figures, .summary),
+  .exhibit[data-kind="run"] .opening :is(.figures, .summary) {
+    position: static;
+    width: auto;
+  }
+
+  .opening h1 {
+    font-size: min(15.4vw, 12svh);
+  }
+
+  .figures {
+    gap: 10px;
+  }
+
+  .note {
+    font-size: 20px;
+  }
+
+  .summary {
+    line-height: 1.35;
+  }
+
+  .story {
+    display: grid;
+    gap: 20px;
+    align-content: center;
+    padding: 40px var(--g-gutter) 44px;
+    background: rgb(10 9 8 / 72%);
+  }
+
+  .story > * {
+    position: static;
+    width: auto;
+    translate: none;
+  }
+
+  .story > div {
+    font-size: 17px;
+  }
+
+  /* Years in a column, words beside them. */
+  .career ol,
+  .career ol[data-few] {
+    --columns: 1;
+    --mark: 30px;
+
+    gap: clamp(8px, 2svh, 20px);
+  }
+
+  .career li,
+  .moments li > div {
+    display: grid;
+    grid-template-columns: 122px minmax(0, 1fr);
+    column-gap: 14px;
+    align-items: baseline;
+  }
+
+  .career li > div {
+    gap: 2px;
+    margin: 0;
+  }
+
+  .career h2,
+  .moments h3 {
+    font-size: 19px;
+  }
+
+  .career li > div p,
+  .moments h3 + p {
+    font-size: 16px;
+    line-height: 1.2;
+  }
+
+  /* The hill above, its moments in a column below. */
+  .hill {
+    bottom: 56%;
+  }
+
+  .exhibit .moments {
+    top: 45%;
+    background: linear-gradient(transparent, rgb(10 9 8 / 72%) 12%);
+    display: grid;
+    gap: clamp(8px, 2svh, 18px);
+    align-content: start;
+    padding: 0 var(--g-gutter);
+  }
+
+  .moments li,
+  .moments li:last-child {
+    position: static;
+    width: auto;
+    max-width: none;
+  }
+
+  .moments li::before {
+    display: none;
+  }
+
+  .moments li > div {
+    --mark: 24px;
+
+    position: static;
+    gap: 2px 14px;
+  }
+
+  .moments h3 + p {
+    grid-column: 2;
+  }
+
+  .finish {
+    padding-top: 56px;
+  }
+
+  .track {
+    height: 64px;
+  }
+
+  .gaps li {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 14px;
+  }
+
+  .way button {
+    padding: 8px 0 12px;
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 800px) and (max-height: 720px) {
+  .story {
+    gap: 12px;
+    padding-top: 56px;
+  }
+
+  .story > .lead {
+    font-size: 24px;
+  }
+
+  .career {
+    padding: 48px var(--g-gutter) 44px;
+  }
+
+  .career ol,
+  .career ol[data-few] {
+    --mark: 24px;
+
+    gap: 6px;
+  }
+
+  .career li,
+  .moments li > div {
+    grid-template-columns: 98px minmax(0, 1fr);
+    column-gap: 10px;
+  }
+
+  .career h2,
+  .moments h3 {
+    font-size: 17px;
+    line-height: 1.05;
+  }
+
+  .career li > div p,
+  .moments h3 + p {
+    font-size: 14px;
+    line-height: 1.1;
+  }
+
+  .hill {
+    bottom: 64%;
+  }
+
+  .exhibit .moments {
+    top: 37%;
+    gap: 7px;
+  }
+
+  .moments li > div {
+    --mark: 20px;
+  }
+
+  .story > div {
+    gap: 10px;
+    font-size: 15px;
+    line-height: 1.32;
+  }
+
+  .finish {
+    gap: 8px;
+  }
+
+  .finish h2 {
+    font-size: 38px;
+  }
+
+  .track {
+    height: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opening h1 span,
+  .story > *,
+  .career li,
+  .niche[data-layer],
+  .hillside {
+    transform: none;
+  }
+
+  .nave span,
+  .way button::after {
+    transition: none;
+  }
+
+  .figures,
+  .summary,
+  .nave,
+  .way,
+  .back,
+  .credit,
+  .exhibit[data-kind="rider"] .niche::after {
+    animation: none;
+  }
+}

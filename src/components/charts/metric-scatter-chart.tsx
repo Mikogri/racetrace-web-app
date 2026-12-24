@@ -33,6 +33,8 @@ export function MetricScatterChart({
   legend = [],
   emptyMode = "message",
   height = 275,
+  xScale,
+  yScale,
 }: {
   title: string;
   xLabel: string;
@@ -42,10 +44,16 @@ export function MetricScatterChart({
   legend?: Array<{ label: string; color: string }>;
   emptyMode?: "message" | "chart";
   height?: number;
+  /** An x axis outside the 0–100 metric scale (e.g. points). */
+  xScale?: { domain: [number, number]; ticks: number[] };
+  /** A fixed y axis, e.g. round ticks across the whole rating range. */
+  yScale?: { domain: [number, number]; ticks: number[] };
 }) {
   const chartRef = useRef<HTMLDivElement>(null);
-  const xAxis = metricAxisConfiguration(points.map((point) => point.x));
-  const yAxis = metricAxisConfiguration(points.map((point) => point.y));
+  const xAxis =
+    xScale ?? metricAxisConfiguration(points.map((point) => point.x));
+  const yAxis =
+    yScale ?? metricAxisConfiguration(points.map((point) => point.y));
   return (
     <div className={styles.panel}>
       <h2>
@@ -91,7 +99,7 @@ export function MetricScatterChart({
                 tickMargin={8}
                 tickLine={false}
                 axisLine={false}
-                width={36}
+                width={40}
                 tick={{ className: styles.tick }}
                 {...(showAxisLabels
                   ? {

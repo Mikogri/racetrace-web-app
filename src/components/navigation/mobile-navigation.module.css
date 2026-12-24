@@ -104,6 +104,23 @@
   border-left-color: var(--color-brand-primary);
 }
 
+.group {
+  display: grid;
+}
+
+.groupLabel {
+  padding: var(--space-15) var(--space-20) var(--space-5);
+  color: var(--color-text-tertiary);
+  font-family: var(--font-family-data);
+  font-size: var(--font-size-control);
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
+}
+
+.groupLink {
+  padding-left: calc(var(--space-20) + var(--space-15));
+}
+
 @media (max-width: 760px) {
   .navigation {
     display: flex;

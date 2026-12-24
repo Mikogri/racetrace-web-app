@@ -171,24 +171,6 @@
   padding-left: 0;
 }
 
-.lastResultsTable th:nth-child(3),
-.lastResultsTable th:nth-child(4),
-.lastResultsTable td:nth-child(3),
-.lastResultsTable td:nth-child(4) {
-  text-align: center;
-}
-
-.homePanel .lastResultsTable {
-  width: 100%;
-  min-width: 0;
-  table-layout: fixed;
-  border-top: var(--component-border-width) solid var(--color-border-default);
-}
-
-.lastResultsTable .winner {
-  color: var(--color-rating-top);
-}
-
 .speedPanel {
   overflow: hidden;
 }
@@ -683,6 +665,27 @@
   border-radius: var(--radius-progress);
 }
 
+.winPrediction {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: var(--space-5);
+}
+
+.winPredictionValues {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.winPredictionValues strong {
+  color: var(--color-text-primary);
+}
+
 .podiumProgressTrack > span {
   display: block;
   width: var(--podium-progress);
@@ -994,43 +997,6 @@
   line-height: 13px;
 }
 
-.homePanel .currentStandingsTable {
-  width: 100%;
-  min-width: 0;
-  table-layout: fixed;
-}
-
-.lastResultsTable th:first-child {
-  width: 42px;
-}
-
-.lastResultsTable th:nth-child(3) {
-  width: 7.5em;
-}
-
-.lastResultsTable th:nth-child(4) {
-  width: 7.5em;
-}
-
-.currentStandingsTable th:first-child,
-.currentStandingsTable td:first-child {
-  width: 42px;
-}
-
-.currentStandingsTable th:last-child,
-.currentStandingsTable td:last-child {
-  width: 74px;
-  text-align: center;
-}
-
-.currentStandingsTable tbody .standingsDataRow:first-child {
-  background: rgba(255, 192, 89, 0.05);
-}
-
-.currentStandingsTable tbody tr {
-  height: 51px;
-}
-
 .standingsPoints {
   color: var(--color-rating-top);
 }
@@ -1045,11 +1011,6 @@
 
 .homePanel:has(.homeTableFeedbackCell) > div {
   overflow: hidden;
-}
-
-.lastResultsTable tbody tr:last-child td,
-.currentStandingsTable tbody tr:last-child td {
-  border-bottom: 0;
 }
 
 .homeTableFeedbackCell > [role="alert"],

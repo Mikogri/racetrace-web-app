@@ -8,6 +8,8 @@ import { TableFeedbackState } from "../../../components/feedback/states";
 import { normalizeDisplayName } from "../../../utils/display-name";
 import { RiderLink } from "../../../components/navigation/rider-navigation";
 import type { CompareRider } from "../api/get-compare";
+import { useRiderTitles } from "../../riders/api/get-rider-titles";
+import { worldChampionImage } from "../../../utils/rider-image";
 import styles from "./compare-rider-hero.module.css";
 
 export function CompareRiderHero({
@@ -23,6 +25,12 @@ export function CompareRiderHero({
   selectedCategory: string;
   onSelect: () => void;
 }) {
+  const { titles, isPending: titlesPending } = useRiderTitles({
+    riderId: rider?.id,
+    category: rider?.category ?? selectedCategory,
+    countryCode: details?.countryCode ?? rider?.country,
+  });
+
   if (!rider) {
     return (
       <article className={`${styles.card} ${styles.empty}`}>
@@ -57,7 +65,15 @@ export function CompareRiderHero({
   const team = normalizeDisplayName(details?.teamName ?? rider.team ?? "--");
   const category = formatCategoryLabel(selectedCategory);
   const country = formatCountryName(details?.countryCode ?? rider.country);
-  const image = slot === "a" ? riderGreen : riderBlue;
+  // The current world champion always appears in the rainbow kit, as on the rider's profile; the
+  // photo waits for the titles instead of flashing the slot's kit first.
+  const image = titlesPending
+    ? undefined
+    : titles[0]?.kind === "world"
+      ? worldChampionImage
+      : slot === "a"
+        ? riderGreen
+        : riderBlue;
 
   return (
     <article
@@ -72,7 +88,7 @@ export function CompareRiderHero({
         >
           <img src={switchIcon} alt="" aria-hidden="true" />
         </button>
-        <img src={image} alt="" />
+        {image ? <img src={image} alt="" /> : null}
       </div>
       <div className={styles.about}>
         <h2>

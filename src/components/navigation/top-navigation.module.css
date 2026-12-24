@@ -72,6 +72,89 @@
   color: var(--color-text-primary);
 }
 
+/* “More”: a button with a chevron that opens a context menu of links. */
+.menu {
+  position: relative;
+  display: flex;
+}
+
+.menuButton {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  cursor: pointer;
+  background: none !important;
+  border: 0;
+}
+
+.menuButton[aria-expanded="true"] {
+  color: var(--color-text-primary);
+}
+
+.menuChevron {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.4;
+  transition: transform var(--component-transition-control);
+}
+
+.menuChevron[data-open] {
+  transform: rotate(180deg);
+}
+
+/* Portalled to <body>, fixed under the button. The surface is the filters' `FilterPopover`; the
+   rows copy the filters' options (`multi-select.module.css`), the current page in brighter text. */
+.menuLayer {
+  position: fixed;
+  z-index: calc(var(--component-z-navigation) + 1);
+}
+
+/* Two classes deep, so the popover's own `top: calc(100% + 5px)` does not win. */
+.menuLayer .menuPopover {
+  top: 0;
+  right: auto;
+  width: auto;
+}
+
+.menuItems {
+  display: grid;
+  gap: var(--spacing-context-menu-padding);
+}
+
+.menuItem {
+  display: flex;
+  gap: var(--space-12);
+  align-items: center;
+  padding: var(--space-6) var(--space-8);
+  color: #acacab;
+  font-family: var(--font-family-ui);
+  font-size: var(--font-size-control);
+  white-space: nowrap;
+  text-decoration: none;
+  border-radius: var(--radius-control);
+  transition:
+    color var(--component-transition-control),
+    background-color var(--component-transition-control);
+}
+
+.menuItem[aria-current="page"] {
+  color: var(--color-text-primary);
+}
+
+.menuItem:hover {
+  color: var(--color-text-primary);
+  background: rgb(255 255 255 / 7%);
+}
+
+.menuItem:focus-visible {
+  color: var(--color-text-primary);
+  background: var(--color-interaction-hover-background);
+}
+
 @media (max-width: 760px) {
   .navigation {
     display: none;

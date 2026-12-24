@@ -12,8 +12,8 @@ export const stepsHeight = (count: number): CSSProperties => ({
 });
 
 /** Starting `--d` of an exhibit's layer, before the first measurement. */
-export const layerStart = (index: number) =>
-  ({ "--d": -index }) as CSSProperties;
+export const layerStart = (index: number, first = 0) =>
+  ({ "--d": Math.max(-1, Math.min(1, first - index)) }) as CSSProperties;
 
 const isStill = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -21,6 +21,7 @@ function scrollToStep(
   track: RefObject<HTMLElement | null>,
   index: number,
   count: number,
+  behavior: ScrollBehavior = isStill() ? "auto" : "smooth",
 ) {
   const section = track.current;
   const pinned = section?.querySelector<HTMLElement>("[data-pinned]");
@@ -32,7 +33,7 @@ function scrollToStep(
   const range = section.offsetHeight - pinned.offsetHeight;
   window.scrollTo({
     top: start + (range * index) / (count - 1),
-    behavior: isStill() ? "auto" : "smooth",
+    behavior,
   });
 }
 
@@ -41,13 +42,14 @@ function scrollToStep(
  * `data-layer="<index>"` gets `--d`, its distance from the present place: 0 when it is on, 1 when
  * the next one is, -1 when the previous one is. The stylesheet turns it into movement, so the
  * scene answers to every bit of scrolling. The section also needs `data-stops={count}`, which locks
- * the page onto each exhibit (`useScrollStops`).
+ * the page onto each exhibit (`useScrollStops`). `first` is the exhibit the scene starts at.
  */
 export function useScrollSteps(
   track: RefObject<HTMLElement | null>,
   count: number,
+  first = 0,
 ) {
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState(first);
 
   useScrollProgress(track, (progress) => {
     const position = progress * (count - 1);
@@ -64,7 +66,8 @@ export function useScrollSteps(
   });
 
   const goTo = useCallback(
-    (index: number) => scrollToStep(track, index, count),
+    (index: number, behavior?: ScrollBehavior) =>
+      scrollToStep(track, index, count, behavior),
     [track, count],
   );
 

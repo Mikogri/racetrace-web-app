@@ -21,6 +21,8 @@ type MultiSelectProps = {
   mode?: "single" | "multiple";
   disabled?: boolean;
   wideMenu?: boolean;
+  /** Single choice: name the chosen option in the button instead of a count. */
+  showValue?: boolean;
 };
 
 export function MultiSelect({
@@ -31,6 +33,7 @@ export function MultiSelect({
   mode = "multiple",
   disabled = false,
   wideMenu = false,
+  showValue = false,
 }: MultiSelectProps) {
   const [open, setOpen] = useState(false);
   const [draftValues, setDraftValues] = useState(selectedValues);
@@ -118,8 +121,14 @@ export function MultiSelect({
   };
 
   const summaryValues = open ? draftValues : committedValues;
-  const summary =
-    summaryValues.length > 0 ? `${label} (${summaryValues.length})` : label;
+  const chosen = showValue
+    ? options.find((option) => option.value === summaryValues[0])
+    : undefined;
+  const summary = chosen
+    ? `${label}: ${chosen.label}`
+    : summaryValues.length > 0
+      ? `${label} (${summaryValues.length})`
+      : label;
 
   return (
     <div className={styles.root} ref={rootRef}>

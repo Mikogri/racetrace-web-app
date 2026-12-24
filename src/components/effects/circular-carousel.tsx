@@ -1,6 +1,6 @@
 /**
  * Circular Carousel from React Bits (https://reactbits.dev/components/circular-carousel, MIT + Commons Clause),
- * adapted: CSS module instead of a global stylesheet and a named export.
+ * adapted: CSS module instead of a global stylesheet, a named export, `activeIndex` and `front`.
  */
 import React, {
   useCallback,
@@ -60,6 +60,8 @@ export interface CircularCarouselProps {
   captions?: boolean;
   /** Turns the carousel to this card whenever the value changes (e.g. driven by scrolling). */
   activeIndex?: number;
+  /** Laid flat over the card at the front, at its size. */
+  front?: React.ReactNode;
   onChange?: (index: number) => void;
   onItemClick?: (item: CircularCarouselItem, index: number) => void;
   className?: string;
@@ -372,6 +374,7 @@ export const CircularCarousel = ({
   cornerRadius = 12,
   captions = false,
   activeIndex,
+  front,
   onChange,
   onItemClick,
   className = "",
@@ -436,7 +439,7 @@ export const CircularCarousel = ({
   const readyRef = useRef(false);
 
   const stateRef = useRef<CarouselState>({
-    angle: 0,
+    angle: activeIndex ? -activeIndex * step : 0,
     velocity: 0,
     target: null,
     dir: 0,
@@ -640,6 +643,8 @@ export const CircularCarousel = ({
         s.axis === "x"
           ? (rect.width / fit) * 0.55 + s.cardW
           : (rect.height / fit) * 0.55 + s.cardH;
+      root.style.setProperty("--cc-fit", String(fit));
+      root.style.setProperty("--cc-shift", `${state.shift}px`);
       stage.style.perspective = `${P}px`;
       stage.style.transform = `translate3d(0, ${state.shift}px, 0) scale(${fit})`;
     };
@@ -1173,6 +1178,8 @@ export const CircularCarousel = ({
           ...style,
           "--cc-fade": fadeColor,
           "--cc-radius": `${Math.max(0, cornerRadius)}px`,
+          "--cc-width": `${cardW}px`,
+          "--cc-aspect": cardW / cardH,
           "--cc-inner": (1 - clamp(innerShade, 0, 1)).toFixed(3),
         } as React.CSSProperties
       }
@@ -1219,6 +1226,9 @@ export const CircularCarousel = ({
           </div>
         </div>
       </div>
+      {front ? (
+        <div className={cx("circular-carousel__front")}>{front}</div>
+      ) : null}
       {captions && current && (
         <div className={cx("circular-carousel__caption")} aria-hidden="true">
           <span key={active} className={cx("circular-carousel__title")}>

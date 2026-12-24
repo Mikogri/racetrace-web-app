@@ -26,6 +26,6 @@ test("production tooltip CSS retains a browser-supported backdrop blur", async (
     )
     .map((asset) => asset.source)
     .join("\n");
-  assert.match(css, /(?:^|[;{])backdrop-filter:blur\(5px\)/);
-  assert.match(css, /background:(?:#0a0a0a40|rgb\(10 10 10\s*\/\s*25%\))/);
+  assert.match(css, /(?:^|[;{])backdrop-filter:blur\(12px\)/);
+  assert.match(css, /background:(?:#0a0a0a73|rgb\(10 10 10\s*\/\s*45%\))/);
 });

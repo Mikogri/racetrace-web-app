@@ -310,142 +310,6 @@
   position: relative;
 }
 
-.eyebrow {
-  margin: 0;
-  color: var(--hof-accent);
-  font-family: var(--hof-mono);
-  font-size: 11px;
-  letter-spacing: 0.32em;
-  text-transform: uppercase;
-}
-
-/* ---------- Plaques ---------- */
-
-.plaqueMeta {
-  margin: 0;
-  color: var(--hof-accent);
-  font-family: var(--hof-mono);
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-}
-
-.plaqueHonours {
-  margin: 0;
-  color: var(--hof-text);
-  font-family: var(--hof-serif);
-  font-size: 22px;
-  font-style: italic;
-}
-
-.plaqueText {
-  margin: 0;
-  color: var(--hof-muted);
-  font-size: 16px;
-  line-height: 1.65;
-}
-
-.plaqueActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 28px;
-  margin-top: 8px;
-}
-
-.plaqueActions a,
-.backLink {
-  position: relative;
-  color: var(--hof-text);
-  font-family: var(--hof-mono);
-  font-size: 11px;
-  letter-spacing: 0.24em;
-  text-decoration: none;
-  text-transform: uppercase;
-}
-
-.plaqueActions a::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -6px;
-  height: 1px;
-  background: var(--hof-accent);
-  transform: scaleX(0.3);
-  transform-origin: left;
-  transition: transform 0.6s var(--hof-ease);
-}
-
-.plaqueActions a:hover::after,
-.plaqueActions a:focus-visible::after {
-  transform: scaleX(1);
-}
-
-/* ---------- Exhibit ---------- */
-
-.exhibit {
-  display: grid;
-  gap: 48px;
-  padding-top: 56px;
-}
-
-.backLink {
-  justify-self: start;
-  display: inline-flex;
-  gap: 12px;
-}
-
-.exhibitBody {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: clamp(32px, 6vw, 88px);
-  align-items: center;
-}
-
-.exhibitFrame {
-  margin: 0;
-  overflow: hidden;
-  border-radius: 999px 999px 0 0;
-  box-shadow: 0 40px 90px -30px rgb(0 0 0 / 90%);
-}
-
-.exhibitFrame img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.exhibitCopy {
-  display: grid;
-  gap: 14px;
-  max-width: 560px;
-}
-
-.heroRule {
-  display: block;
-  width: 120px;
-  height: 1px;
-  margin: 10px 0;
-  background: var(--hof-accent);
-}
-
-.exhibitTitle {
-  margin: 0;
-  color: var(--hof-text);
-  font-family: var(--hof-display);
-  font-size: clamp(48px, 6vw, 84px);
-  font-weight: 400;
-  line-height: 0.95;
-}
-
-.exhibitNote {
-  margin: 12px 0 0;
-  color: var(--hof-muted);
-  font-family: var(--hof-serif);
-  font-size: 18px;
-  font-style: italic;
-}
-
 /* ---------- Small screens ---------- */
 
 @media (max-width: 860px) {
@@ -455,10 +319,6 @@
 
   .railLeft {
     display: none;
-  }
-
-  .exhibitBody {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -486,6 +346,8 @@
 }
 
 .hall[data-gilt] .room {
+  /* Keeps the margin of its content from merging with that of the light. */
+  display: flow-root;
   width: 100%;
   max-width: none;
   padding: 0;
@@ -493,6 +355,22 @@
 
 .hall[data-gilt] :is(.backdrop, .railLeft) {
   display: none;
+}
+
+/* The hall begins behind the menu, so that the menu blurs the room and not the bare page. */
+.hall[data-gilt] {
+  margin-top: calc(-1 * var(--layout-menu-height));
+  padding-top: var(--layout-menu-height);
+}
+
+/* A full-screen light that stays put while the content scrolls over it. */
+.light {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  margin-top: calc(-1 * var(--layout-menu-height));
+  margin-bottom: calc(var(--layout-menu-height) - 100svh);
+  overflow: hidden;
 }
 
 .giltLoading {

@@ -23,7 +23,7 @@ type Stop = {
  * spread evenly from its beginning to its end, `data-stop` a section that is placed under the
  * menu and `data-stop="center"` a block that is placed in the middle of the screen.
  */
-function findStops(root: HTMLElement) {
+export function findStops(root: HTMLElement) {
   const stops: Stop[] = [];
   let screen = window.innerHeight;
   root

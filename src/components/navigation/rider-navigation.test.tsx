@@ -57,7 +57,7 @@ describe("rider navigation", () => {
   it.each([
     "/results/13",
     "/home",
-    "/compare",
+    "/analytics/compare",
     "/live/13",
     "/ranking/riders/8",
   ])("does not pass filters from %s", (path) => {
@@ -152,7 +152,7 @@ describe("rider navigation", () => {
         initialEntries={[
           {
             pathname: "/riders/7/tracks",
-            state: { returnTo: "/compare", sourceSection: "/compare" },
+            state: { returnTo: "/ranking", sourceSection: "/ranking" },
           },
         ]}
       >
@@ -160,10 +160,29 @@ describe("rider navigation", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole("link", { name: "Compare" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Ranking" })).toHaveAttribute(
       "aria-current",
       "page",
     );
+  });
+
+  it.each([
+    "/analytics/next-round",
+    "/analytics/compare",
+    "/analytics/compare/riders/7",
+  ])("has no More menu and marks Analyze on %s", (path) => {
+    render(
+      <MemoryRouter initialEntries={[path]}>
+        <TopNavigation />
+      </MemoryRouter>,
+    );
+
+    expect(screen.queryByRole("button", { name: "More" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Analyze" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.queryByRole("link", { name: "Compare" })).toBeNull();
   });
 
   it("keeps the menu section in the URL without relying on location state", () => {

@@ -1,3 +1,5 @@
+import { apiHeaders, apiOrigin } from "../../server/api-gateway.js";
+
 // Pages runs this on the server. Only the read credential belongs here.
 export async function onRequest({ request, env }) {
   const url = new URL(request.url);
@@ -16,17 +18,7 @@ export async function onRequest({ request, env }) {
 
   let origin;
   try {
-    origin = new URL(env.API_ORIGIN);
-    if (
-      origin.protocol !== "https:" ||
-      origin.username ||
-      origin.password ||
-      origin.pathname !== "/" ||
-      origin.search ||
-      origin.hash ||
-      !env.API_READ_SECRET?.trim()
-    )
-      throw new Error("Invalid configuration");
+    origin = apiOrigin(env);
   } catch {
     return failure(
       503,
@@ -35,12 +27,7 @@ export async function onRequest({ request, env }) {
     );
   }
 
-  const headers = new Headers({
-    Accept: "application/json",
-    Authorization: `Bearer ${env.API_READ_SECRET}`,
-  });
-  const clientIp = request.headers.get("CF-Connecting-IP");
-  if (clientIp) headers.set("X-RaceTrace-Client-IP", clientIp);
+  const headers = apiHeaders(request, env);
   let body;
   if (projection) {
     // Bound streamed bodies too; Content-Length is optional and untrusted.
@@ -70,7 +57,7 @@ export async function onRequest({ request, env }) {
   try {
     const upstreamStarted = performance.now();
     const response = await fetch(
-      new Request(`${origin.origin}${path}${url.search}`, {
+      new Request(`${origin}${path}${url.search}`, {
         method: request.method,
         headers,
         body,

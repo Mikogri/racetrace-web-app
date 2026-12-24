@@ -131,15 +131,9 @@
 .note {
   margin: 0;
   color: var(--color-text-secondary);
-  font-family: var(--font-family-data);
+  font-family: var(--font-family-body);
   font-size: var(--font-size-caption);
   text-align: center;
-}
-
-.historyGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-40);
 }
 
 .historyChart,
@@ -151,12 +145,6 @@
 
 .resultsChart {
   overflow: visible;
-}
-
-@media (max-width: 900px) {
-  .historyGrid {
-    grid-template-columns: 1fr;
-  }
 }
 
 @media (max-width: 620px) {

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { RAINBOW } from "./rider-card-rainbow";
 import styles from "./rider-card.module.css";
 
-type Tier = "champion" | "legend" | "ruby" | "sapphire";
+type Tier = "champion" | "cup" | "legend" | "ruby" | "sapphire";
 
 const W = 400;
 const H = 590;
@@ -506,11 +506,97 @@ function ChampionMarble({ seed }: { seed: string }) {
 }
 
 /**
+ * The World Cup champion's sash across the chest, as the season title's: an even violet band with
+ * fabric folds, a thin dark line and gold piping along both edges, and a soft shadow under it. The
+ * rider id seeds its tilt and wave.
+ */
+function CupSash({ seed }: { seed: string }) {
+  const id = useId();
+  const folds = `${id}-folds`;
+  const shade = `${id}-shade`;
+  const shine = `${id}-shine`;
+  const r = rng(`cup:${seed}`);
+  const tilt = r.range(-14, -7);
+  const wave = r.range(10, 18);
+  const width = 52;
+  const middle = 240;
+  const sash = (y: number) =>
+    `M-60 ${y + wave} C80 ${y - wave} 160 ${y + wave * 1.4} 240 ${y} S380 ${y - wave} ${W + 60} ${y + wave * 0.6}`;
+  return (
+    <g transform={`rotate(${tilt} ${W / 2} ${middle})`}>
+      <defs>
+        <filter id={shade} x="-20%" y="-50%" width="140%" height="200%">
+          <feGaussianBlur stdDeviation={7} />
+        </filter>
+        <filter id={shine} x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation={1.6} result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <linearGradient id={folds} x1="0" y1="0" x2="1" y2="0">
+          {[0, 0.12, 0.26, 0.38, 0.52, 0.64, 0.8, 0.92, 1].map(
+            (offset, index) => (
+              <stop
+                key={offset}
+                offset={offset}
+                stopColor={index % 2 ? "#fff" : "#000"}
+                stopOpacity={index % 2 ? 0.16 : 0.24}
+              />
+            ),
+          )}
+        </linearGradient>
+      </defs>
+      <path
+        d={sash(middle + 10)}
+        fill="none"
+        stroke="#0d0518"
+        strokeOpacity={0.6}
+        strokeWidth={width + 10}
+        filter={`url(#${shade})`}
+      />
+      <path
+        className={styles.bgCupBand}
+        d={sash(middle)}
+        fill="none"
+        strokeWidth={width}
+      />
+      <path
+        d={sash(middle)}
+        fill="none"
+        stroke={`url(#${folds})`}
+        strokeWidth={width}
+      />
+      {[-1, 1].map((side) => (
+        <path
+          key={side}
+          d={sash(middle + side * (width / 2 - 4))}
+          fill="none"
+          stroke="#2a1046"
+          strokeWidth={1.6}
+        />
+      ))}
+      <g filter={`url(#${shine})`}>
+        {[-1, 1].map((side) => (
+          <path
+            key={side}
+            className={styles.bgTrim}
+            d={sash(middle + side * (width / 2 - 1))}
+          />
+        ))}
+      </g>
+    </g>
+  );
+}
+
+/**
  * Card background filling the whole card, blurred so it blends into the metal. It gets progressively more
  * spectacular with the overall rating (`backgroundIntensity`): more colour blobs, more layered motifs
  * (ribbons, shards, contours, streaks, particles, halftone) at higher density, then sparkle stars with
- * glints and a slow sweeping sheen. Legend cards add blurred aurora bands and extra stars; the world
- * champion gets `ChampionMarble` instead. The tier sets the colours; the rider id seeds a PRNG that picks the
+ * glints and a slow sweeping sheen. Legend cards add blurred aurora bands and extra stars, and so does
+ * the World Cup champion's card, with a violet sash trimmed in gold (`CupSash`); the world champion
+ * gets `ChampionMarble` instead. The tier sets the colours; the rider id seeds a PRNG that picks the
  * motifs and places everything, so each rider has their own pattern and always the same one.
  */
 export function RiderCardTopo(props: {
@@ -545,7 +631,7 @@ function TierBackground({
   const blobCount = Math.round(3 + 4 * t);
   const motifCount = Math.round(2 + 3 * t);
   const density = 1 + 1.2 * t;
-  const legend = tier === "legend";
+  const legend = tier === "legend" || tier === "cup";
   const starCount =
     (t > 0.45 ? Math.round(((t - 0.45) / 0.55) * 26) : 0) + (legend ? 16 : 0);
   const glintCount = t > 0.8 ? Math.round(((t - 0.8) / 0.2) * 4) : 0;
@@ -620,6 +706,7 @@ function TierBackground({
           })}
         </g>
       ) : null}
+      {tier === "cup" ? <CupSash seed={seed} /> : null}
       {starCount ? (
         <g filter={`url(#${star})`}>{stars(r, starCount, glintCount)}</g>
       ) : null}

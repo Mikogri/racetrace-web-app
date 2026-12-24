@@ -2,7 +2,7 @@ import { useId } from "react";
 import { RAINBOW } from "./rider-card-rainbow";
 import styles from "./rider-card.module.css";
 
-type Tier = "champion" | "legend" | "ruby" | "sapphire";
+type Tier = "champion" | "cup" | "legend" | "ruby" | "sapphire";
 
 /** Card size in frame units; the card itself is rendered at this size in px. */
 export const CARD_WIDTH = 400;
@@ -507,6 +507,8 @@ function SideWings() {
  *   knot and a column of rainbow jewels on each side instead of the side wings, rainbow pinstripes
  *   inside the side edges, rainbow gems on the crown, UCI rainbow ribbons under the crown and above the bottom point,
  *   and a slow shine moving through the gold.
+ * - cup (current World Cup overall champion): everything from legend, the metal in gold over the
+ *   violet card.
  */
 export function RiderCardFrame({
   tier,
@@ -523,7 +525,8 @@ export function RiderCardFrame({
   const glow = `${id}-glow`;
   const ruby = tier === "ruby";
   const champion = tier === "champion";
-  const legend = tier === "legend" || champion;
+  // The World Cup champion's card has every legend ornament, in gold (`--frame-*` in the CSS).
+  const legend = tier === "legend" || tier === "cup" || champion;
   const mirror = `translate(${W} 0) scale(-1 1)`;
 
   return (

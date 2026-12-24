@@ -2,7 +2,12 @@ import { useState } from "react";
 import { DecryptedText } from "../effects/decrypted-text";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import logoMark from "../../assets/logos/racetrace-mark.png";
-import { navigationItems } from "../../config/routes";
+import {
+  isNavigationGroup,
+  navigationItems,
+  routes,
+  type NavigationLink,
+} from "../../config/routes";
 import { joinClassNames } from "../../utils/join-class-names";
 import { IconButton } from "../ui/button";
 import {
@@ -18,11 +23,49 @@ export function MobileNavigation() {
     location.state,
   )?.sourceSection;
 
+  const renderLink = (item: NavigationLink, className?: string) => {
+    const isActive = isNavigationSectionActive(
+      location.pathname,
+      item.to,
+      riderSourceSection,
+    );
+    return (
+      <Link
+        key={item.to}
+        to={item.to}
+        className={joinClassNames(
+          styles.link,
+          className,
+          isActive && styles.active,
+          item.featured && styles.featured,
+        )}
+        aria-current={isActive ? "page" : undefined}
+        onClick={() => setOpen(false)}
+      >
+        {/* The full menu has room for the full name. */}
+        {item.featured ? (
+          <DecryptedText
+            text={item.title ?? item.label}
+            animateOn="hover"
+            repeatEvery={6000}
+            sequential
+            speed={85}
+            maxIterations={12}
+            characters="ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+            encryptedClassName={styles.featuredScramble}
+          />
+        ) : (
+          item.label
+        )}
+      </Link>
+    );
+  };
+
   return (
     <>
       <nav className={styles.navigation} aria-label="Mobile navigation">
         <NavLink
-          to="/"
+          to={routes.news}
           className={styles.brand}
           aria-label="Race Trace MTB home"
         >
@@ -53,42 +96,17 @@ export function MobileNavigation() {
         data-open={open || undefined}
         inert={!open}
       >
-        {navigationItems.map((item) => {
-          const isActive = isNavigationSectionActive(
-            location.pathname,
-            item.to,
-            riderSourceSection,
-          );
-          return (
-            <Link
-              key={item.to}
-              to={item.to}
-              className={joinClassNames(
-                styles.link,
-                isActive && styles.active,
-                "featured" in item && styles.featured,
-              )}
-              aria-current={isActive ? "page" : undefined}
-              onClick={() => setOpen(false)}
-            >
-              {/* The full menu has room for the full name. */}
-              {"featured" in item ? (
-                <DecryptedText
-                  text={item.title}
-                  animateOn="hover"
-                  repeatEvery={6000}
-                  sequential
-                  speed={85}
-                  maxIterations={12}
-                  characters="ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-                  encryptedClassName={styles.featuredScramble}
-                />
-              ) : (
-                item.label
-              )}
-            </Link>
-          );
-        })}
+        {navigationItems.map((item) =>
+          isNavigationGroup(item) ? (
+            // On touch screens a group is a heading with its links indented below.
+            <div key={item.label} className={styles.group}>
+              <span className={styles.groupLabel}>{item.label}</span>
+              {item.items.map((link) => renderLink(link, styles.groupLink))}
+            </div>
+          ) : (
+            renderLink(item)
+          ),
+        )}
       </div>
     </>
   );

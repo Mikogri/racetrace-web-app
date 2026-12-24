@@ -2,6 +2,8 @@ import { render, waitFor } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import {
+  LegacyCompareRedirect,
+  LegacyNewsRedirect,
   LegacyRiderVenuesRedirect,
   LegacyRoundDetailsRedirect,
   LegacySessionResultsRedirect,
@@ -53,4 +55,47 @@ describe("legacy route redirects", () => {
       router.dispose();
     },
   );
+
+  it.each([
+    ["/compare?riderA=1&riderB=2", "/analytics/compare", "?riderA=1&riderB=2"],
+    [
+      "/compare/riders/7/tracks?season=2025",
+      "/analytics/compare/riders/7/tracks",
+      "?season=2025",
+    ],
+  ])(
+    "moves %s under Analytics, keeping the filters",
+    async (from, to, search) => {
+      const router = createMemoryRouter(
+        [
+          { path: "/compare/*", element: <LegacyCompareRedirect /> },
+          { path: "*", element: <div>Destination</div> },
+        ],
+        { initialEntries: [from] },
+      );
+      render(<RouterProvider router={router} />);
+      await waitFor(() => expect(router.state.location.pathname).toBe(to));
+      expect(router.state.location.search).toBe(search);
+      expect(router.state.historyAction).toBe("REPLACE");
+      router.dispose();
+    },
+  );
+
+  it.each([
+    ["/news?q=pivot", "/beyond", "?q=pivot"],
+    ["/news/high-pivot-explained", "/beyond/high-pivot-explained", ""],
+  ])("moves %s to Beyond", async (from, to, search) => {
+    const router = createMemoryRouter(
+      [
+        { path: "/news/*", element: <LegacyNewsRedirect /> },
+        { path: "*", element: <div>Destination</div> },
+      ],
+      { initialEntries: [from] },
+    );
+    render(<RouterProvider router={router} />);
+    await waitFor(() => expect(router.state.location.pathname).toBe(to));
+    expect(router.state.location.search).toBe(search);
+    expect(router.state.historyAction).toBe("REPLACE");
+    router.dispose();
+  });
 });

@@ -9,12 +9,39 @@ export type PageMeta = {
 const defaultDescription =
   "Explore Downhill World Cup results, live timing, rider rankings, split times and performance analytics. Compare riders and follow MTB downhill racing.";
 
-// Titles and descriptions for the main pages. Rider, round and live-session pages use generic
-// entries and are not listed in the sitemap.
+// Titles and descriptions for the main pages. Riders and rounds get
+// their own in rider-seo.ts and round-seo.ts (the entries here show while they load); live-session
+// pages use a generic entry and are not in a sitemap.
 export const pageMeta = {
-  home: {
-    title: "Race Trace MTB | Downhill Results, Rankings & MTB Analytics",
-    description: defaultDescription,
+  news: {
+    title: "Beyond: Downhill MTB News | Race Trace MTB",
+    description:
+      "Beyond the numbers. Inside the sport. Downhill mountain bike news: team changes, transfers and events, written short and linked to their sources.",
+  },
+  nextRound: {
+    title: "Next Downhill World Cup Round & Win Predictor | Race Trace MTB",
+    description:
+      "The next Downhill World Cup round with its track, dates and a winner forecast based on clean pace and race risk.",
+  },
+  analytics: {
+    title: "Downhill Season Analytics | Race Trace MTB",
+    description:
+      "One downhill season at a glance: the title race, peak performances, the most competitive finals, final against pre-final places, field spread and sector impact.",
+  },
+  transfers: {
+    title: "Downhill Team Transfers | Race Trace MTB",
+    description:
+      "Every downhill rider's move between teams, drawn as paths on a board you can move around.",
+  },
+  teams: {
+    title: "Downhill Teams & Riders | Race Trace MTB",
+    description:
+      "Every downhill team with its current riders, and every rider with their team and rating.",
+  },
+  lastRound: {
+    title: "Last Downhill World Cup Round | Race Trace MTB",
+    description:
+      "Results and analysis of the most recent Downhill World Cup round.",
   },
   results: {
     title: "Downhill World Cup Results & DH Qualifying | Race Trace MTB",
