@@ -4,30 +4,6 @@
 }
 
 /* --p: how far the scene is scrolled, 0-1. */
-.stage {
-  --p: 0;
-
-  position: sticky;
-  top: var(--layout-menu-height);
-  height: var(--g-stage);
-  overflow: hidden;
-}
-
-/* Silk letters: a fold of light runs across them as the page scrolls. */
-.stay {
-  background: linear-gradient(
-      100deg,
-      #ece9e4 38%,
-      #b98a3c 46%,
-      #f8dfa3 50%,
-      #6b4718 55%,
-      #ece9e4 64%
-    )
-    calc(62% - var(--p) * 62%) 0 / 320% 100%;
-  background-clip: text;
-  color: transparent;
-}
-
 /* Comes up over the opening, which stays pinned behind it. */
 .visit {
   position: relative;
@@ -205,67 +181,47 @@
 }
 
 .closing {
-  --size: min(17.6vw, 42svh);
-  /* Top of the first line, as a share of the stage. */
-  --first: 0.2;
-
-  height: calc(var(--g-stage) * 2.2);
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--g-stage);
 }
 
-.fall,
-.stay {
-  position: absolute;
-  left: 0;
-  width: 100%;
-  font-size: var(--size);
+.words {
+  font-size: min(15vw, 30svh);
   font-weight: 300;
   letter-spacing: -0.045em;
-  line-height: 1;
+  line-height: 0.92;
   text-align: center;
   white-space: nowrap;
 }
 
-.fall {
-  top: calc(var(--first) * 100%);
+.words span {
+  display: block;
 }
 
-.fall span[aria-hidden] {
-  --drop: clamp(0, var(--p) * 2.6 - var(--wait) * 0.9 - 0.1, 1);
-
-  display: inline-block;
-  opacity: calc(1.6 - var(--drop) * 1.6);
-  transform: translateY(calc(var(--drop) * var(--drop) * 95svh))
-    rotate(calc(var(--drop) * var(--lean)));
+.words span:first-child {
+  color: var(--g-muted);
 }
 
-.spoken {
-  position: absolute;
-  overflow: hidden;
-  width: 1px;
-  height: 1px;
-  clip-path: inset(50%);
-}
-
-/* Waits small right under the records, then takes the place they leave. */
-.closing .stay {
-  --grow: clamp(0, var(--p) * 2.2 - 0.8, 1);
-
-  top: 28%;
-  padding-bottom: 0.2em;
-  transform: translateY(
-      calc(
-        (1 - var(--grow)) *
-          ((var(--first) - 0.28) * var(--g-stage) + var(--size) * 0.62)
-      )
+/* Silk letters: a fold of light lies across them. */
+.words span:last-child {
+  background: linear-gradient(
+      100deg,
+      #ece9e4 38%,
+      #b98a3c 46%,
+      #f8dfa3 50%,
+      #6b4718 55%,
+      #ece9e4 64%
     )
-    scale(calc(0.42 + var(--grow) * 0.58));
+    45% 0 / 220% 100%;
+  background-clip: text;
+  color: transparent;
 }
 
 .hall .everyone {
-  position: absolute;
-  right: var(--g-gutter);
-  bottom: 9%;
-  left: var(--g-gutter);
   display: flex;
   flex-wrap: wrap;
   gap: 6px 36px;
@@ -273,11 +229,6 @@
   max-width: 1180px;
   margin-inline: auto;
   font-size: 24px;
-  opacity: clamp(0, var(--p) * 4 - 2.6, 1);
-}
-
-.everyone:focus-within {
-  opacity: 1;
 }
 
 .everyone a {
@@ -347,10 +298,6 @@
     font-size: 18px;
   }
 
-  .closing {
-    --first: 0.32;
-  }
-
   .everyone {
     gap: 4px 20px;
     font-size: 19px;
@@ -363,8 +310,7 @@
     transition: none;
   }
 
-  .runTexts article,
-  .fall span[aria-hidden] {
+  .runTexts article {
     transform: none;
   }
 }

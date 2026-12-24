@@ -5,7 +5,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type CSSProperties,
 } from "react";
 import { Link, useLocation, useViewTransitionState } from "react-router-dom";
 import { CircularCarousel } from "../../../components/effects/circular-carousel";
@@ -27,53 +26,27 @@ import {
 } from "./shared";
 import { ScrollIndex } from "./scroll-index";
 import { SectionRail } from "./section-rail";
-import { useScrollProgress } from "./use-scroll-progress";
 import { layerStart, stepsHeight, useScrollSteps } from "./use-scroll-steps";
 import { Opening } from "./opening";
 import base from "./gilt.module.css";
 import styles from "./silk-hall.module.css";
 
-/** "Records fall." does what it says, letter by letter; "Legends stay." grows in its place. */
+/** The last words, with everyone in the hall under them. */
 function Closing({ exhibits }: { exhibits: readonly Exhibit[] }) {
-  const track = useRef<HTMLElement>(null);
-  const stage = useRef<HTMLDivElement>(null);
-  useScrollProgress(track, (progress) =>
-    stage.current?.style.setProperty("--p", progress.toFixed(4)),
-  );
   return (
-    <section ref={track} className={styles.closing} data-stops={2}>
-      <div ref={stage} className={styles.stage} data-pinned>
-        <p className={styles.fall}>
-          <span className={styles.spoken}>Records fall.</span>
-          {Array.from("Records fall.").map((letter, index) => (
-            <span
-              key={index}
-              aria-hidden="true"
-              style={
-                {
-                  // A fixed but uneven order, so the letters do not drop in a row.
-                  "--wait": ((index * 5) % 13) / 13,
-                  "--lean": `${((index * 7) % 11) * 9 - 45}deg`,
-                } as CSSProperties
-              }
-            >
-              {letter === " " ? "\u00a0" : letter}
-            </span>
-          ))}
-        </p>
-        <p className={styles.stay}>Legends stay.</p>
-        <ul className={styles.everyone}>
-          {exhibits.map((exhibit) => (
-            <li key={exhibit.slug}>
-              <Link to={exhibit.to} viewTransition>
-                {exhibit.year
-                  ? `${exhibit.name} ${exhibit.year}`
-                  : exhibit.name}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
+    <section className={styles.closing} data-stop="">
+      <p className={styles.words}>
+        <span>Records fall.</span> <span>Legends stay.</span>
+      </p>
+      <ul className={styles.everyone}>
+        {exhibits.map((exhibit) => (
+          <li key={exhibit.slug}>
+            <Link to={exhibit.to} viewTransition>
+              {exhibit.year ? `${exhibit.name} ${exhibit.year}` : exhibit.name}
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -276,7 +249,7 @@ export default function SilkHall({ inductees }: GiltHallProps) {
           { name: "Hall of Fame", stops: 1 },
           { name: "Riders", stops: riders.length },
           { name: "Runs", stops: runExhibits.length },
-          { name: "Legends stay", stops: 2 },
+          { name: "Legends stay", stops: 1 },
         ]}
       />
     </div>
