@@ -1,5 +1,9 @@
 import type { ApiSchema, AssertApiContract } from "../../../types/api-contract";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  queryOptions,
+  useQuery,
+} from "@tanstack/react-query";
 import { z } from "zod";
 import { apiClient } from "../../../lib/api-client";
 import { nullableNumberSchema } from "../../../lib/validation";
@@ -82,6 +86,7 @@ export function useSeasonOverview(
 ) {
   return useQuery({
     enabled: options.enabled ?? true,
+    staleTime: 60_000,
     queryKey: homeQueryKeys.seasonOverview(season),
     queryFn: ({ signal }) =>
       apiClient.get(
@@ -92,17 +97,29 @@ export function useSeasonOverview(
   });
 }
 
-export function usePodiumPredictor(season: number, category: string) {
-  return useQuery({
-    queryKey: homeQueryKeys.podiumPredictor(season, category),
+export function forecastOptions(
+  season: number,
+  category: string,
+  roundId?: string,
+) {
+  return queryOptions({
+    staleTime: 60_000,
+    queryKey: [...homeQueryKeys.podiumPredictor(season, category), roundId],
     // A category switch keeps the previous forecast on screen until the new one arrives.
     placeholderData: keepPreviousData,
     queryFn: ({ signal }) =>
       apiClient.get("/api/v1/podium-predictor", podiumPredictorSchema, {
         signal,
-        query: { season, category },
+        query: { season, category, ...(roundId ? { roundId } : {}) },
       }),
   });
+}
+export function usePodiumPredictor(
+  season: number,
+  category: string,
+  roundId?: string,
+) {
+  return useQuery(forecastOptions(season, category, roundId));
 }
 export type SeasonOverviewWireContract = AssertApiContract<
   ApiSchema<"SeasonOverviewResponseDto"> extends z.input<

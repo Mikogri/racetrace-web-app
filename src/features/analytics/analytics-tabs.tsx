@@ -1,3 +1,4 @@
+import { prefetchAnalytics } from "./api/prefetch-analytics";
 import { Tabs } from "../../components/navigation/tabs";
 import { routes } from "../../config/routes";
 import styles from "./analytics-tabs.module.css";
@@ -12,7 +13,11 @@ const items = [
 export function AnalyticsTabs() {
   return (
     <div className={styles.row}>
-      <Tabs label="Analytics views" items={items} />
+      <Tabs
+        label="Analytics views"
+        items={items}
+        onIntent={prefetchAnalytics}
+      />
     </div>
   );
 }

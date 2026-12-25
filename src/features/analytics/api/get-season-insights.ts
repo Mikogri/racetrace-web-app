@@ -1,4 +1,8 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  queryOptions,
+  useQuery,
+} from "@tanstack/react-query";
 import { z } from "zod";
 import { apiClient } from "../../../lib/api-client";
 import {
@@ -200,8 +204,9 @@ export type InsightRound = SeasonInsights["rounds"][number];
 export type PointsLostRider = SeasonInsights["pointsLost"][number];
 
 /** Season Analytics data for one season and category (`/api/v1/analytics/season-insights`). */
-export function useSeasonInsights(season: number, category: string) {
-  return useQuery({
+export function seasonInsightsOptions(season: number, category: string) {
+  return queryOptions({
+    staleTime: 5 * 60_000,
     queryKey: seasonInsightsQueryKey(season, category),
     queryFn: ({ signal }) =>
       apiClient.get("/api/v1/analytics/season-insights", seasonInsightsSchema, {
@@ -210,4 +215,7 @@ export function useSeasonInsights(season: number, category: string) {
       }),
     placeholderData: keepPreviousData,
   });
+}
+export function useSeasonInsights(season: number, category: string) {
+  return useQuery(seasonInsightsOptions(season, category));
 }

@@ -1,3 +1,4 @@
+import { prefetchAnalytics } from "../../features/analytics/api/prefetch-analytics";
 import { useState } from "react";
 import { DecryptedText } from "../effects/decrypted-text";
 import { Link, NavLink, useLocation } from "react-router-dom";
@@ -33,6 +34,8 @@ export function MobileNavigation() {
       <Link
         key={item.to}
         to={item.to}
+        onPointerEnter={() => void prefetchAnalytics(item.to)}
+        onFocus={() => void prefetchAnalytics(item.to)}
         className={joinClassNames(
           styles.link,
           className,

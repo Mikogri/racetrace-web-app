@@ -1,4 +1,9 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  queryOptions,
+  useQuery,
+} from "@tanstack/react-query";
+import type { ApiSchema, AssertApiContract } from "../../../types/api-contract";
 import { z } from "zod";
 import { apiClient } from "../../../lib/api-client";
 import {
@@ -7,8 +12,33 @@ import {
   nullableStringSchema,
 } from "../../../lib/validation";
 
-const STALE_TIME = 30 * 60 * 1000;
+import { roundSummarySchema } from "./get-round-profile";
 
+const STALE_TIME = 30 * 60 * 1000;
+const nextRoundSchema = z.object({
+  nextRound: roundSummarySchema.nullable(),
+  lastCompletedRound: roundSummarySchema.nullable(),
+  calendar: z.array(roundSummarySchema),
+  waitSince: nullableStringSchema,
+  requestedRoundsCount: z.number().int(),
+});
+export type NextRoundContext = z.infer<typeof nextRoundSchema>;
+export function nextRoundOptions(season: number) {
+  return queryOptions({
+    queryKey: ["next-round", "context", season] as const,
+    staleTime: 60_000,
+    queryFn: ({ signal }) =>
+      apiClient.get(`/api/v1/seasons/${season}/next-round`, nextRoundSchema, {
+        signal,
+      }),
+  });
+}
+
+export type NextRoundWireContract = AssertApiContract<
+  ApiSchema<"NextRoundContextDto"> extends z.input<typeof nextRoundSchema>
+    ? true
+    : false
+>;
 const seasonRoundSchema = z.object({
   roundId: entityIdSchema,
   season: z.number().int(),
@@ -26,10 +56,7 @@ const seasonRoundSchema = z.object({
   countryCode: nullableStringSchema,
   competitionClassCode: nullableStringSchema,
   competitionClassName: nullableStringSchema,
-  imageUrl: nullableStringSchema,
 });
-
-const seasonRoundsSchema = z.object({ items: z.array(seasonRoundSchema) });
 
 export type SeasonRound = z.infer<typeof seasonRoundSchema>;
 
@@ -68,27 +95,9 @@ export type FinalPodium = {
 };
 
 const nextRoundKeys = {
-  rounds: (season: number) => ["next-round", "rounds", season] as const,
   trackHistory: (trackId: string, category: string) =>
     ["next-round", "track-history", trackId, category] as const,
 };
-
-/** Every round of a season, in calendar order. */
-export function useSeasonRounds(season: number | null) {
-  return useQuery({
-    enabled: season != null,
-    staleTime: STALE_TIME,
-    queryKey: nextRoundKeys.rounds(season ?? 0),
-    queryFn: async ({ signal }) => {
-      const response = await apiClient.get(
-        "/api/v1/rounds",
-        seasonRoundsSchema,
-        { signal, query: { season: season ?? 0, page: 1, pageSize: 100 } },
-      );
-      return sortByDate(response.items);
-    },
-  });
-}
 
 export function sortByDate(rounds: readonly SeasonRound[]) {
   return [...rounds].sort((a, b) =>
@@ -142,11 +151,11 @@ const trackHistorySchema = z.object({
  * the track before this one, newest first, and the podium, conditions and finishers of each
  * final in the category (`undefined` where the category raced no final there).
  */
-export function useTrackHistory(
-  round: { trackId: string | null; startDate: string | null },
+export function trackHistoryOptions(
+  round: { trackId: string | null },
   category: string,
 ) {
-  const query = useQuery({
+  return queryOptions({
     enabled: round.trackId != null,
     staleTime: STALE_TIME,
     queryKey: nextRoundKeys.trackHistory(round.trackId ?? "", category),
@@ -164,6 +173,12 @@ export function useTrackHistory(
         )
       ).items,
   });
+}
+export function useTrackHistory(
+  round: { trackId: string | null; startDate: string | null },
+  category: string,
+) {
+  const query = useQuery(trackHistoryOptions(round, category));
   const items = query.data ?? [];
   const finals = new Map(
     items.map((item) => [item.round.roundId, item.final] as const),

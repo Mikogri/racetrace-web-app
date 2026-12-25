@@ -1,3 +1,4 @@
+import { prefetchAnalytics } from "../../features/analytics/api/prefetch-analytics";
 import {
   useEffect,
   useId,
@@ -36,6 +37,8 @@ function NavigationLinkItem({
   return (
     <Link
       to={item.to}
+      onPointerEnter={() => void prefetchAnalytics(item.to)}
+      onFocus={() => void prefetchAnalytics(item.to)}
       aria-label={item.title}
       title={item.title}
       aria-current={active ? "page" : undefined}
@@ -219,6 +222,8 @@ function NavigationMenu({
                       <Link
                         key={item.to}
                         to={item.to}
+                        onPointerEnter={() => void prefetchAnalytics(item.to)}
+                        onFocus={() => void prefetchAnalytics(item.to)}
                         role="menuitem"
                         aria-current={current ? "page" : undefined}
                         className={styles.menuItem}

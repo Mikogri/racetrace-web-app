@@ -15,12 +15,15 @@ import { normalizeDisplayName } from "../../utils/display-name";
 import { formatCategoryLabel } from "../../utils/categories";
 import {
   usePodiumPredictor,
-  useSeasonOverview,
   type HomeSummary,
 } from "../home/api/get-home-data";
 import { NextRoundSection } from "../home/components/home-sections";
 import { seasonFromSearch } from "./analytics-season";
-import { useSeasonRounds, useTrackHistory } from "./api/get-next-round-data";
+import {
+  nextRoundOptions,
+  useTrackHistory,
+  type NextRoundContext,
+} from "./api/get-next-round-data";
 import {
   CalendarSection,
   ConditionsSection,
@@ -41,34 +44,25 @@ const categories = ["elite_men", "elite_women"];
 
 function Upcoming({
   round,
+  calendar,
+  waitSince,
   category,
   edition,
   onParamChange,
 }: {
   round: UpcomingRound;
+  calendar: NextRoundContext["calendar"];
+  waitSince: string | null;
   category: string;
   edition: string | null;
   onParamChange: (key: "category" | "edition", value: string) => void;
 }) {
-  const calendar = useSeasonRounds(round.season);
-  const previousCalendar = useSeasonRounds(round.season - 1);
-  const rounds = calendar.data ?? [];
-  // The wait began when the last completed round before this one ended, this season or last.
-  const waitSince =
-    [...(previousCalendar.data ?? []), ...rounds]
-      .filter(
-        (item) =>
-          item.status === "completed" &&
-          (item.endDate ?? item.startDate ?? "") < (round.startDate ?? ""),
-      )
-      .map((item) => item.endDate ?? item.startDate ?? "")
-      .sort()
-      .at(-1) ?? null;
+  const rounds = calendar;
   const roundIndex = rounds.findIndex((item) => item.roundId === round.roundId);
   const history = useTrackHistory(round, category);
   const editions = history.editions;
   const podiums = history.podiums;
-  const prediction = usePodiumPredictor(round.season, category);
+  const prediction = usePodiumPredictor(round.season, category, round.roundId);
   // A refetch with data already on screen (a category switch): dim the frame, show progress.
   const updating =
     (prediction.isFetching && !prediction.isPending) ||
@@ -148,7 +142,7 @@ function Upcoming({
           <RoundHero
             round={round}
             roundIndex={roundIndex >= 0 ? roundIndex : null}
-            roundsCount={calendar.data ? rounds.length : null}
+            roundsCount={rounds.length}
             waitSince={waitSince}
           />
           <div className={insightStyles.pair}>
@@ -157,8 +151,8 @@ function Upcoming({
               season={round.season}
               rounds={rounds}
               nextRoundId={round.roundId}
-              loading={calendar.isPending}
-              error={calendar.isError}
+              loading={false}
+              error={false}
             />
           </div>
           <div className={insightStyles.pair}>
@@ -240,20 +234,11 @@ export default function NextRoundPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const season = seasonFromSearch(searchParams);
   const category = searchParams.get("category") ?? "elite_men";
-  const overviewQuery = useSeasonOverview(season);
-  // The season is over: the next round may already be in next season's calendar.
-  const followingQuery = useSeasonOverview(season + 1, {
-    enabled:
-      !searchParams.get("season") &&
-      overviewQuery.isSuccess &&
-      !overviewQuery.data.nextRound,
-  });
-  const nextRound =
-    overviewQuery.data?.nextRound ?? followingQuery.data?.nextRound ?? null;
-  const waiting =
-    overviewQuery.isPending ||
-    (followingQuery.fetchStatus === "fetching" && !followingQuery.data);
-  const needsSeasonHistory = overviewQuery.data?.progress.roundsCount === 0;
+  const contextQuery = useQuery(nextRoundOptions(season));
+  const nextRound = contextQuery.data?.nextRound;
+  const waiting = contextQuery.isPending;
+  const needsSeasonHistory =
+    !nextRound && contextQuery.data?.requestedRoundsCount === 0;
   const seasonsQuery = useQuery({
     ...seasonsQueryOptions(),
     enabled: needsSeasonHistory,
@@ -274,11 +259,13 @@ export default function NextRoundPage() {
       ),
     );
 
-  if (nextRound) {
+  if (contextQuery.data && nextRound) {
     return (
       <PageContainer className={insightStyles.page}>
         <Upcoming
           round={nextRound}
+          calendar={contextQuery.data.calendar}
+          waitSince={contextQuery.data.waitSince}
           category={category}
           edition={searchParams.get("edition")}
           onParamChange={setParam}
@@ -291,7 +278,7 @@ export default function NextRoundPage() {
     season,
     category,
     nextRound: null,
-    lastCompletedRound: overviewQuery.data?.lastCompletedRound ?? null,
+    lastCompletedRound: contextQuery.data?.lastCompletedRound ?? null,
     lastRoundResults: [],
     seasonTopRated: [],
     currentStandings: [],
@@ -306,10 +293,10 @@ export default function NextRoundPage() {
       <AnalyticsTabs />
       {waiting ? (
         <NextRoundSkeleton />
-      ) : overviewQuery.isError ? (
+      ) : contextQuery.isError ? (
         <ErrorState
-          message={overviewQuery.error.message}
-          onRetry={() => void overviewQuery.refetch()}
+          message={contextQuery.error.message}
+          onRetry={() => void contextQuery.refetch()}
         />
       ) : (
         <NextRoundSection

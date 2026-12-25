@@ -9,10 +9,12 @@ export function Tabs({
   items,
   label,
   preserveSearch = false,
+  onIntent,
 }: {
   items: Array<{ label: string; to: string }>;
   label: string;
   preserveSearch?: boolean;
+  onIntent?: (to: string) => void;
 }) {
   const location = useLocation();
   const tabRefs = useRef<Array<HTMLAnchorElement | null>>([]);
@@ -80,6 +82,8 @@ export function Tabs({
               ? { pathname: item.to, search: location.search }
               : item.to
           }
+          onPointerEnter={() => onIntent?.(item.to)}
+          onFocus={() => onIntent?.(item.to)}
           state={location.state}
           end
           className={styles.tab}

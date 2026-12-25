@@ -21,7 +21,6 @@ const round = (overrides: Partial<SeasonRound>): SeasonRound => ({
   countryCode: "FRA",
   competitionClassCode: "world_cup",
   competitionClassName: null,
-  imageUrl: null,
   ...overrides,
 });
 
