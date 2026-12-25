@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { useRequiredRouteParam } from "../../app/routes/use-required-route-param";
 import { RouteLoadingPage } from "../../app/routes/route-states";
 import type { SortDirection } from "../../components/data-display/data-table";
@@ -76,6 +76,7 @@ function Podium({ data }: { data: SessionResults | undefined }) {
 export default function RoundDetailsPage() {
   useDomainMetadata();
   const roundId = useRequiredRouteParam("roundId");
+  const { state } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const tab = searchParams.get("tab") === "analyze" ? "analyze" : "results";
   const roundQuery = useRoundDetails(roundId);
@@ -237,7 +238,7 @@ export default function RoundDetailsPage() {
                       else next.set("tab", value);
                       return next;
                     },
-                    { replace: true, preventScrollReset: true },
+                    { state, replace: true, preventScrollReset: true },
                   )
                 }
               />
@@ -263,7 +264,7 @@ export default function RoundDetailsPage() {
                       next.set("category", value);
                       return next;
                     },
-                    { replace: true },
+                    { state, replace: true },
                   );
                   setSessionType(selectedSessionType);
                   setPage(1);

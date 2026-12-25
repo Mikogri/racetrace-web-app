@@ -1,32 +1,17 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { Button } from "../ui/button";
-import { getRiderNavigationState } from "./rider-navigation-state";
+import { detailParent } from "./detail-navigation-state";
 import styles from "./back-button.module.css";
 
-export function BackButton({
-  fallback,
-  useHistoryFallback = true,
-}: {
-  fallback: string;
-  useHistoryFallback?: boolean;
-}) {
+export function BackButton({ fallback }: { fallback: string }) {
   const navigate = useNavigate();
   const location = useLocation();
-
   const goBack = () => {
-    const returnTo = getRiderNavigationState(location.state)?.returnTo;
-    if (returnTo) {
-      navigate(returnTo);
-      return;
-    }
-    const historyIndex = window.history.state?.idx;
-    if (
-      useHistoryFallback &&
-      typeof historyIndex === "number" &&
-      historyIndex > 0
-    )
-      navigate(-1);
-    else navigate(fallback);
+    const source = detailParent(location);
+    navigate(source?.returnTo ?? fallback, {
+      replace: true,
+      state: source?.parent ?? null,
+    });
   };
 
   return (

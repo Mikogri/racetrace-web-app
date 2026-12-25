@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { DetailLink } from "../../../components/navigation/detail-navigation";
 import { routes } from "../../../config/routes";
 import { formatCompetitionClassAbbreviation } from "../../../utils/competition-classes";
 import { formatCountryName } from "../../../utils/countries";
@@ -67,14 +67,14 @@ function RoundLink({
   children: ReactNode;
 }) {
   return (
-    <Link
+    <DetailLink
       className={className}
       to={routes.round(round.item.roundId)}
       aria-current={round.status === "next" ? "true" : undefined}
       title={roundTitle(round.item)}
     >
       {children}
-    </Link>
+    </DetailLink>
   );
 }
 

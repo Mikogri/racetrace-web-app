@@ -1,10 +1,4 @@
-import { useLocation } from "react-router-dom";
 import { routes } from "../../config/routes";
-
-export type RiderNavigationState = {
-  returnTo: string;
-  sourceSection: string;
-};
 
 export function sectionForPath(pathname: string) {
   // Rider links from the former home page keep their prefix.
@@ -38,17 +32,6 @@ export function riderBasePath(pathname: string, riderId: string) {
     : routes.rider(riderId);
 }
 
-export function getRiderNavigationState(
-  state: unknown,
-): RiderNavigationState | null {
-  if (!state || typeof state !== "object") return null;
-  const candidate = state as Partial<RiderNavigationState>;
-  return typeof candidate.returnTo === "string" &&
-    typeof candidate.sourceSection === "string"
-    ? { returnTo: candidate.returnTo, sourceSection: candidate.sourceSection }
-    : null;
-}
-
 /** Compare has no menu entry of its own: it is a tab of Analytics (its riders included). */
 const menuSection = (section: string) =>
   section === routes.compare ? routes.analytics : section;
@@ -66,26 +49,4 @@ export function isNavigationSectionActive(
   if (isDetailPath && riderSourceSection)
     return menuSection(riderSourceSection) === itemPath;
   return pathname === itemPath || pathname.startsWith(`${itemPath}/`);
-}
-
-export function useRiderNavigationState() {
-  const location = useLocation();
-  const existingState = getRiderNavigationState(location.state);
-
-  if (location.pathname.startsWith("/riders/")) return existingState;
-
-  if (existingState) {
-    return {
-      returnTo: `${location.pathname}${location.search}${location.hash}`,
-      sourceSection: existingState.sourceSection,
-    } satisfies RiderNavigationState;
-  }
-
-  const sourceSection = sectionForPath(location.pathname);
-  if (!sourceSection) return null;
-
-  return {
-    returnTo: `${location.pathname}${location.search}${location.hash}`,
-    sourceSection,
-  } satisfies RiderNavigationState;
 }

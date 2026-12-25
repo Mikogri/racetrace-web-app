@@ -1,5 +1,6 @@
 import { useMemo, type CSSProperties } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import { DetailLink } from "../../components/navigation/detail-navigation";
 import { TableFeedbackState } from "../../components/feedback/states";
 import {
   PageContainer,
@@ -53,7 +54,7 @@ function LiveSessionCard({
   const status = timingQuery.data?.status ?? session.status;
 
   return (
-    <Link
+    <DetailLink
       to={routes.liveResults(
         session.id,
         session.contextName ?? undefined,
@@ -80,7 +81,7 @@ function LiveSessionCard({
       <span className={styles.cardArrow} aria-hidden="true">
         →
       </span>
-    </Link>
+    </DetailLink>
   );
 }
 

@@ -1,5 +1,6 @@
 import { startTransition, useDeferredValue, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import { DetailLink } from "../../components/navigation/detail-navigation";
 import { TableFeedbackState } from "../../components/feedback/states";
 import { MultiSelect } from "../../components/filters/multi-select";
 import { SearchInput } from "../../components/forms/search-input";
@@ -132,7 +133,7 @@ export default function NewsPage() {
             return (
               <li key={article.slug}>
                 <article className={styles.row}>
-                  <Link
+                  <DetailLink
                     to={to}
                     className={styles.thumb}
                     tabIndex={-1}
@@ -146,7 +147,7 @@ export default function NewsPage() {
                         showPlaceholderNote={false}
                       />
                     </span>
-                  </Link>
+                  </DetailLink>
                   <div className={styles.rowBody}>
                     <p className={styles.meta}>
                       <span className={styles.category}>
@@ -158,7 +159,7 @@ export default function NewsPage() {
                       <span>{readingMinutes(article)} min</span>
                     </p>
                     <h2 className={styles.rowTitle}>
-                      <Link to={to}>{article.title}</Link>
+                      <DetailLink to={to}>{article.title}</DetailLink>
                     </h2>
                     <p className={styles.rowDescription}>
                       {article.description}

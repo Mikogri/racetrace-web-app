@@ -1,9 +1,10 @@
 import { useCallback, useMemo } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import type { MetricsFilters } from "../types/domain";
 import { readMetricsFilters, writeMetricsFilters } from "../utils/url-filters";
 
 export function useMetricsFilters() {
+  const { state } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const filters = useMemo(
     () => readMetricsFilters(searchParams),
@@ -13,9 +14,9 @@ export function useMetricsFilters() {
     (nextFilters: MetricsFilters) => {
       const next = writeMetricsFilters(searchParams, nextFilters);
       next.delete("page");
-      setSearchParams(next, { replace: true });
+      setSearchParams(next, { replace: true, state });
     },
-    [searchParams, setSearchParams],
+    [searchParams, setSearchParams, state],
   );
 
   return { filters, setFilters };

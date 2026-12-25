@@ -17,7 +17,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { Link } from "react-router-dom";
+import { DetailLink } from "../../components/navigation/detail-navigation";
 import { TableFeedbackState } from "../../components/feedback/states";
 import { RiderLink } from "../../components/navigation/rider-navigation";
 import { SegmentedControl } from "../../components/navigation/segmented-control";
@@ -115,10 +115,10 @@ function Rider({ riderId, children }: { riderId: string; children: string }) {
 function RoundName({ round }: { round: InsightRound | undefined }) {
   if (!round) return <>--</>;
   return (
-    <Link to={routes.round(round.roundId)} className={styles.roundLink}>
+    <DetailLink to={routes.round(round.roundId)} className={styles.roundLink}>
       <span className={styles.roundCode}>{roundLabel(round)}</span>
       {round.venue ?? "--"}
-    </Link>
+    </DetailLink>
   );
 }
 

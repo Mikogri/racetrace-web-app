@@ -1,3 +1,4 @@
+import { getDetailNavigationState } from "./detail-navigation-state";
 import { prefetchAnalytics } from "../../features/analytics/api/prefetch-analytics";
 import {
   useEffect,
@@ -19,10 +20,7 @@ import {
   type NavigationLink,
 } from "../../config/routes";
 import { joinClassNames } from "../../utils/join-class-names";
-import {
-  getRiderNavigationState,
-  isNavigationSectionActive,
-} from "./rider-navigation-state";
+import { isNavigationSectionActive } from "./rider-navigation-state";
 import styles from "./top-navigation.module.css";
 
 function NavigationLinkItem({
@@ -244,7 +242,7 @@ function NavigationMenu({
 
 export function TopNavigation() {
   const location = useLocation();
-  const riderSourceSection = getRiderNavigationState(
+  const riderSourceSection = getDetailNavigationState(
     location.state,
   )?.sourceSection;
   const isActive = (to: string) =>

@@ -1,5 +1,5 @@
 import { Fragment, useEffect, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { DetailLink } from "../navigation/detail-navigation";
 import { AppTooltip } from "../overlays/tooltip";
 import { useKnownCategories } from "../../utils/categories";
 import styles from "./home-sections.module.css";
@@ -37,10 +37,10 @@ export function SectionAction({
   children: ReactNode;
 }) {
   return (
-    <Link className={styles.sectionAction} to={to}>
+    <DetailLink className={styles.sectionAction} to={to}>
       <span>{children}</span>
       <span aria-hidden="true">→</span>
-    </Link>
+    </DetailLink>
   );
 }
 

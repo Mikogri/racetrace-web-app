@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import { DetailLink } from "../../components/navigation/detail-navigation";
 import { useSeasons } from "../../components/filters/api/get-seasons";
 import { useKnownCategories } from "../../utils/categories";
 import {
@@ -212,7 +213,7 @@ export default function ResultsPage() {
               <>
                 <div className={styles.roundGrid}>
                   {rounds.map((round, index) => (
-                    <Link
+                    <DetailLink
                       className={`${styles.roundCard} ${!isUpdating ? styles.roundCardEnter : ""} ${round.status === "upcoming" || round.status === "scheduled" ? styles.upcomingCard : ""}`}
                       style={
                         {
@@ -303,7 +304,7 @@ export default function ResultsPage() {
                           />
                         </div>
                       </div>
-                    </Link>
+                    </DetailLink>
                   ))}
                 </div>
               </>

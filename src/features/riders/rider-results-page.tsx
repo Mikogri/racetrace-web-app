@@ -1,12 +1,12 @@
 import { Fragment, useMemo } from "react";
-import { useLocation, useNavigate, useOutletContext } from "react-router-dom";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import { SortableTableHeader } from "../../components/data-display/data-table";
 import { AnimatedNumber } from "../../components/data-display/animated-number";
 import { CyclingText } from "../../components/data-display/cycling-text";
 import { RiderTableContent } from "./components/rider-table-content";
 import { Pagination } from "../../components/navigation/pagination";
 import { AppTooltip } from "../../components/overlays/tooltip";
-import { getRiderNavigationState } from "../../components/navigation/rider-navigation-state";
+import { useDetailNavigationState } from "../../components/navigation/detail-navigation-state";
 import { routes } from "../../config/routes";
 import { useClientTable } from "../../hooks/use-client-table";
 import { formatCompetitionClassAbbreviation } from "../../utils/competition-classes";
@@ -148,9 +148,8 @@ export default function RiderResultsPage() {
   useDomainMetadata();
   const { overview, sessionResults, isUpdating, hasDataError, retryData } =
     useOutletContext<RiderOutletContext>();
-  const location = useLocation();
   const navigate = useNavigate();
-  const existingNavigationState = getRiderNavigationState(location.state);
+  const navigationState = useDetailNavigationState();
   const rows = useMemo(() => {
     const sessionsByRound = new Map<string, RiderSessionResult[]>();
     sessionResults.forEach((result) =>
@@ -180,10 +179,7 @@ export default function RiderResultsPage() {
       overview.statistics.currentCategory;
     const query = category ? `?category=${encodeURIComponent(category)}` : "";
     navigate(`${routes.round(row.roundId)}${query}`, {
-      state: {
-        returnTo: `${location.pathname}${location.search}${location.hash}`,
-        sourceSection: existingNavigationState?.sourceSection ?? routes.ranking,
-      },
+      state: navigationState,
     });
   };
 

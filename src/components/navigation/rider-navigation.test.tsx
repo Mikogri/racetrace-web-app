@@ -130,7 +130,7 @@ describe("rider navigation", () => {
                     { label: "Tracks", to: "/riders/7/tracks" },
                   ]}
                 />
-                <BackButton fallback="/ranking" useHistoryFallback={false} />
+                <BackButton fallback="/ranking" />
               </>
             }
           />

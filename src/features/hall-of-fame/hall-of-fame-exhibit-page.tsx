@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
+import { DetailLink } from "../../components/navigation/detail-navigation";
 import { routes } from "../../config/routes";
 import { usePageMeta } from "../../hooks/use-page-meta";
 import { linkInductees, useHallOfFameRiders } from "./api/get-hall-of-fame";
@@ -35,9 +36,9 @@ export function InducteeExhibitPage() {
       meta={`In the Hall of Fame since ${formatInductionDate(inductee.inductedOn)}`}
       action={
         inductee.riderId ? (
-          <Link className={base.link} to={routes.rider(inductee.riderId)}>
+          <DetailLink className={base.link} to={routes.rider(inductee.riderId)}>
             Rider profile and results
-          </Link>
+          </DetailLink>
         ) : null
       }
     />

@@ -10,7 +10,10 @@ import { countryFlagCode } from "../../utils/countries";
 import { normalizeDisplayName } from "../../utils/display-name";
 import { PageContainer } from "../../components/layout/page-container";
 import { Tabs } from "../../components/navigation/tabs";
-import { riderBasePath } from "../../components/navigation/rider-navigation-state";
+import {
+  riderBasePath,
+  sectionForPath,
+} from "../../components/navigation/rider-navigation-state";
 import { BackButton } from "../../components/navigation/back-button";
 import { routes } from "../../config/routes";
 import { useMetricsFilters } from "../../hooks/use-metrics-filters";
@@ -283,7 +286,9 @@ export default function RiderRouteLayout() {
   return (
     <PageContainer className={styles.riderPage}>
       <header className={styles.riderHeader}>
-        <BackButton fallback={routes.ranking} useHistoryFallback={false} />
+        <BackButton
+          fallback={sectionForPath(location.pathname) ?? routes.ranking}
+        />
         <div className={styles.riderIdentity}>
           {photoReady && statistics?.riderCard ? (
             <RiderCard

@@ -1,3 +1,4 @@
+import { getDetailNavigationState } from "./detail-navigation-state";
 import { prefetchAnalytics } from "../../features/analytics/api/prefetch-analytics";
 import { useState } from "react";
 import { DecryptedText } from "../effects/decrypted-text";
@@ -11,16 +12,13 @@ import {
 } from "../../config/routes";
 import { joinClassNames } from "../../utils/join-class-names";
 import { IconButton } from "../ui/button";
-import {
-  getRiderNavigationState,
-  isNavigationSectionActive,
-} from "./rider-navigation-state";
+import { isNavigationSectionActive } from "./rider-navigation-state";
 import styles from "./mobile-navigation.module.css";
 
 export function MobileNavigation() {
   const [open, setOpen] = useState(false);
   const location = useLocation();
-  const riderSourceSection = getRiderNavigationState(
+  const riderSourceSection = getDetailNavigationState(
     location.state,
   )?.sourceSection;
 
